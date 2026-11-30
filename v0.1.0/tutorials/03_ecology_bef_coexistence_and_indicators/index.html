@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Biodiversity-ecosystem functioning, Modern Coexistence Theory, and conservation indicators · BiodiversityMetrics.jl</title><meta name="title" content="Biodiversity-ecosystem functioning, Modern Coexistence Theory, and conservation indicators · BiodiversityMetrics.jl"/><meta property="og:title" content="Biodiversity-ecosystem functioning, Modern Coexistence Theory, and conservation indicators · BiodiversityMetrics.jl"/><meta property="twitter:title" content="Biodiversity-ecosystem functioning, Modern Coexistence Theory, and conservation indicators · BiodiversityMetrics.jl"/><meta name="description" content="Documentation for BiodiversityMetrics.jl."/><meta property="og:description" content="Documentation for BiodiversityMetrics.jl."/><meta property="twitter:description" content="Documentation for BiodiversityMetrics.jl."/><meta property="og:url" content="https://ecorecipes.github.io/BiodiversityMetrics.jl/tutorials/03_ecology_bef_coexistence_and_indicators/"/><meta property="twitter:url" content="https://ecorecipes.github.io/BiodiversityMetrics.jl/tutorials/03_ecology_bef_coexistence_and_indicators/"/><link rel="canonical" href="https://ecorecipes.github.io/BiodiversityMetrics.jl/tutorials/03_ecology_bef_coexistence_and_indicators/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">BiodiversityMetrics.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><span class="tocitem">Case studies</span><ul><li><input class="collapse-toggle" id="menuitem-2-1" type="checkbox" checked/><label class="tocitem" for="menuitem-2-1"><span class="docs-label">Ecology</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../01_ecology_chao2014_hill_and_baselga_beta/">Hill-number rarefaction, sample coverage, and Baselga beta-diversity partitioning</a></li><li><a class="tocitem" href="../02_ecology_functional_phylogenetic_ordination/">Functional diversity, phylogenetic community structure, and multivariate ordination</a></li><li class="is-active"><a class="tocitem" href>Biodiversity-ecosystem functioning, Modern Coexistence Theory, and conservation indicators</a><ul class="internal"><li><a class="tocitem" href="#About-this-case-study"><span>About this case study</span></a></li><li><a class="tocitem" href="#1.-Loreau-and-Hector-(2001)-BEF-additive-partitioning"><span>1. Loreau &amp; Hector (2001) BEF additive partitioning</span></a></li><li><a class="tocitem" href="#2.-Chesson-(2000)-and-Godoy-and-Levine-(2014)-Modern-Coexistence-Theory"><span>2. Chesson (2000) and Godoy &amp; Levine (2014) Modern Coexistence Theory</span></a></li><li><a class="tocitem" href="#3.-Conservation-indicators-wired-into-DecisionAnalysis.jl"><span>3. Conservation indicators wired into <code>DecisionAnalysis.jl</code></span></a></li></ul></li></ul></li></ul></li><li><a class="tocitem" href="../../categorical/">Category-theoretic blueprint</a></li><li><span class="tocitem">API Reference</span><ul><li><a class="tocitem" href="../../api/hill/">Hill numbers, coverage and rarefaction</a></li><li><a class="tocitem" href="../../api/beta_functional/">Beta and functional diversity</a></li><li><a class="tocitem" href="../../api/phylogenetic/">Phylogenetic diversity</a></li><li><a class="tocitem" href="../../api/ordination/">Ordination and PERMANOVA</a></li><li><a class="tocitem" href="../../api/bef_indicators/">BEF, coexistence and indicators</a></li><li><a class="tocitem" href="../../api/interfaces/">Ecosystem interfaces and exceptions</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Case studies</a></li><li><a class="is-disabled">Ecology</a></li><li class="is-active"><a href>Biodiversity-ecosystem functioning, Modern Coexistence Theory, and conservation indicators</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Biodiversity-ecosystem functioning, Modern Coexistence Theory, and conservation indicators</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ecorecipes/BiodiversityMetrics.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ecorecipes/BiodiversityMetrics.jl/blob/main/docs/src/tutorials/03_ecology_bef_coexistence_and_indicators.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Biodiversity-ecosystem-functioning,-Modern-Coexistence-Theory,-and-conservation-indicators"><a class="docs-heading-anchor" href="#Biodiversity-ecosystem-functioning,-Modern-Coexistence-Theory,-and-conservation-indicators">Biodiversity-ecosystem functioning, Modern Coexistence Theory, and conservation indicators</a><a id="Biodiversity-ecosystem-functioning,-Modern-Coexistence-Theory,-and-conservation-indicators-1"></a><a class="docs-heading-anchor-permalink" href="#Biodiversity-ecosystem-functioning,-Modern-Coexistence-Theory,-and-conservation-indicators" title="Permalink"></a></h1><p>Simon Frost</p><ul><li><a href="#about-this-case-study">About this case study</a></li><li><a href="#1-loreau--hector-2001-bef-additive-partitioning">1. Loreau &amp; Hector (2001) BEF additive partitioning</a></li><li><a href="#2-chesson-2000-and-godoy--levine-2014-modern-coexistence-theory">2. Chesson (2000) and Godoy &amp; Levine (2014) Modern Coexistence Theory</a></li><li><a href="#3-conservation-indicators-wired-into-decisionanalysisjl">3. Conservation indicators wired into <code>DecisionAnalysis.jl</code></a><ul><li><a href="#live-conservation-decision-analysis-decisionanalysisjl">Live conservation decision analysis (<code>DecisionAnalysis.jl</code>)</a></li></ul></li></ul><h2 id="About-this-case-study"><a class="docs-heading-anchor" href="#About-this-case-study">About this case study</a><a id="About-this-case-study-1"></a><a class="docs-heading-anchor-permalink" href="#About-this-case-study" title="Permalink"></a></h2><p>Part 1 demonstrates the Loreau &amp; Hector (2001, <em>Nature</em> 412:72–76) additive partitioning of net biodiversity effects (<span>$\Delta Y = \text{Complementarity} + \text{Selection}$</span>) on illustrative grassland polyculture experiments patterned on the pan-European BIODEPTH design. Part 2 reproduces the Chesson (2000, <em>Annual Review of Ecology and Systematics</em> 31:343–366) and Godoy &amp; Levine (2014, <em>Ecology</em> 95:726–736) Modern Coexistence Theory niche-versus-fitness phase diagram across annual-plant Beverton–Holt and continuous Lotka–Volterra competition pairs. Part 3 combines the Living Planet Index (Collen et al. 2009; McRae et al. 2017), IUCN Red List v3.1 quantitative Criteria A &amp; B, and the Biodiversity Intactness Index (Scholes &amp; Biggs 2005) with live decision analysis under uncertainty through <code>DecisionAnalysis.jl</code>.</p><pre><code class="language-julia hljs">using BiodiversityMetrics
+using DecisionAnalysis
+using EcologicalInterfaces: no_intervention
+using Plots
+using Random
+using Statistics
+include(joinpath(&quot;..&quot;, &quot;_common.jl&quot;))</code></pre><h2 id="1.-Loreau-and-Hector-(2001)-BEF-additive-partitioning"><a class="docs-heading-anchor" href="#1.-Loreau-and-Hector-(2001)-BEF-additive-partitioning">1. Loreau &amp; Hector (2001) BEF additive partitioning</a><a id="1.-Loreau-and-Hector-(2001)-BEF-additive-partitioning-1"></a><a class="docs-heading-anchor-permalink" href="#1.-Loreau-and-Hector-(2001)-BEF-additive-partitioning" title="Permalink"></a></h2><p>In Loreau &amp; Hector (2001), the net biodiversity effect <span>$\Delta Y = Y_O - Y_E$</span> in an <span>$N$</span>-species polyculture is partitioned identically into a <strong>complementarity effect</strong> <span>$CE = N \overline{\Delta RY}\,\bar{M}$</span> (resource partitioning / facilitation) and a <strong>selection effect</strong> <span>$SE = N \operatorname{cov}_N(\Delta RY, M)$</span> (dominance by high- or low-yielding monoculture species). Across the eight European BIODEPTH sites, Loreau &amp; Hector (2001, Table 1) found a positive average net effect driven primarily by positive complementarity alongside a slightly negative overall mean selection effect, with positive selection at individual sites where a single productive species dominated.</p><p>We evaluate four clearly labelled illustrative 4-species grassland mixtures spanning the canonical ecological mechanisms (forb, legume, tall grass, and short grass monoculture yields <span>$M = [220, 340, 520, 180]\;\mathrm{g\,m^{-2}}$</span>):</p><pre><code class="language-julia hljs">mono = [220.0, 340.0, 520.0, 180.0] # forb, legume, tall grass, short grass (g / m^2)
+mixtures = [
+    (&quot;Complementarity (legume-forb-grass)&quot;, [95.0, 140.0, 180.0, 75.0]),
+    (&quot;Positive selection (tall-grass dominant)&quot;, [35.0, 55.0, 340.0, 20.0]),
+    (&quot;Negative selection (short-grass dominant)&quot;, [65.0, 70.0, 75.0, 125.0]),
+    (&quot;Transgressive facilitation&quot;, [120.0, 185.0, 210.0, 95.0]),
+]
+
+lh_results = [(name, loreau_hector_partition(mono, y)) for (name, y) in mixtures]
+md_table([&quot;mixture scenario&quot;, &quot;Y_O&quot;, &quot;Y_E&quot;, &quot;Delta Y&quot;, &quot;Complementarity (CE)&quot;,
+          &quot;Selection (SE)&quot;, &quot;RYT&quot;, &quot;D_max&quot;],
+         [[name, r.observed_yield, r.expected_yield, r.net_effect, r.complementarity,
+           r.selection, r.relative_yield_total, r.transgressive_overyielding]
+          for (name, r) in lh_results]; digits=2)</code></pre><table><tr><th style="text-align: left">mixture scenario</th><th style="text-align: right">Y_O</th><th style="text-align: right">Y_E</th><th style="text-align: right">Delta Y</th><th style="text-align: right">Complementarity (CE)</th><th style="text-align: right">Selection (SE)</th><th style="text-align: right">RYT</th><th style="text-align: right">D_max</th></tr><tr><td style="text-align: left">Complementarity (legume-forb-grass)</td><td style="text-align: right">490</td><td style="text-align: right">315</td><td style="text-align: right">175</td><td style="text-align: right">191.02</td><td style="text-align: right">-16.02</td><td style="text-align: right">1.61</td><td style="text-align: right">-0.06</td></tr><tr><td style="text-align: left">Positive selection (tall-grass dominant)</td><td style="text-align: right">450</td><td style="text-align: right">315</td><td style="text-align: right">135</td><td style="text-align: right">27.03</td><td style="text-align: right">107.97</td><td style="text-align: right">1.09</td><td style="text-align: right">-0.13</td></tr><tr><td style="text-align: left">Negative selection (short-grass dominant)</td><td style="text-align: right">335</td><td style="text-align: right">315</td><td style="text-align: right">20</td><td style="text-align: right">107.1</td><td style="text-align: right">-87.1</td><td style="text-align: right">1.34</td><td style="text-align: right">-0.36</td></tr><tr><td style="text-align: left">Transgressive facilitation</td><td style="text-align: right">610</td><td style="text-align: right">315</td><td style="text-align: right">295</td><td style="text-align: right">321.68</td><td style="text-align: right">-26.68</td><td style="text-align: right">2.02</td><td style="text-align: right">0.17</td></tr></table><p>Every row satisfies <span>$\Delta Y = CE + SE$</span> to machine precision, and only the transgressive facilitation mixture achieves <span>$D_{\max} &gt; 0$</span> (exceeding the best monoculture yield of <span>$520\;\mathrm{g\,m^{-2}}$</span>).</p><pre><code class="language-julia hljs">labels_short = [&quot;Compl.&quot;, &quot;Pos. sel.&quot;, &quot;Neg. sel.&quot;, &quot;Transgr.&quot;]
+ce_vals = [r.complementarity for (_, r) in lh_results]
+se_vals = [r.selection for (_, r) in lh_results]
+net_vals = [r.net_effect for (_, r) in lh_results]
+
+plt_lh = bar((1:4) .- 0.25, ce_vals; bar_width=0.22, color=:steelblue,
+             label=&quot;Complementarity (CE)&quot;, xticks=(1:4, labels_short),
+             ylabel=&quot;Biomass effect (g / m^2)&quot;,
+             title=&quot;Loreau &amp; Hector (2001) BEF partitioning&quot;)
+bar!(plt_lh, 1:4, se_vals; bar_width=0.22, color=:darkorange, label=&quot;Selection (SE)&quot;)
+bar!(plt_lh, (1:4) .+ 0.25, net_vals; bar_width=0.22, color=:forestgreen,
+     label=&quot;Net effect (Delta Y)&quot;)
+hline!(plt_lh, [0.0]; color=:black, linewidth=1, label=&quot;&quot;)
+png_figure(plt_lh)</code></pre><p><img src="../03_ecology_bef_coexistence_and_indicators_files/figure-commonmark/cell-4-output-1.png" alt/></p><h2 id="2.-Chesson-(2000)-and-Godoy-and-Levine-(2014)-Modern-Coexistence-Theory"><a class="docs-heading-anchor" href="#2.-Chesson-(2000)-and-Godoy-and-Levine-(2014)-Modern-Coexistence-Theory">2. Chesson (2000) and Godoy &amp; Levine (2014) Modern Coexistence Theory</a><a id="2.-Chesson-(2000)-and-Godoy-and-Levine-(2014)-Modern-Coexistence-Theory-1"></a><a class="docs-heading-anchor-permalink" href="#2.-Chesson-(2000)-and-Godoy-and-Levine-(2014)-Modern-Coexistence-Theory" title="Permalink"></a></h2><p>Under Chesson’s Modern Coexistence Theory, stable coexistence requires stabilising niche differences <span>$1 - \rho &gt; 0$</span> strong enough to overcome average fitness differences <span>$\kappa_2 / \kappa_1$</span>:</p><p class="math-container">\[\rho &lt; \frac{\kappa_2}{\kappa_1} &lt; \frac{1}{\rho}.\]</p><p>We evaluate five illustrative species pairs covering both annual-plant Beverton–Holt dynamics with seed banks (Godoy &amp; Levine 2014) and continuous Lotka–Volterra competition, and plot them on the exact analytical phase diagram:</p><pre><code class="language-julia hljs">mct_pairs = [
+    (&quot;Annual pair A (coexistence)&quot;, :beverton_holt, (9.0, 7.5), [0.08 0.02; 0.025 0.09],
+     (0.7, 0.65), (0.4, 0.45)),
+    (&quot;Annual pair B (sp1 wins)&quot;, :beverton_holt, (12.0, 3.2), [0.06 0.035; 0.04 0.07],
+     (0.8, 0.6), (0.3, 0.3)),
+    (&quot;Annual pair C (priority)&quot;, :beverton_holt, (6.0, 6.1), [0.05 0.085; 0.09 0.05],
+     (1.0, 1.0), (0.0, 0.0)),
+    (&quot;LV pair D (coexistence)&quot;, :lotka_volterra, (1.4, 1.1), [0.04 0.014; 0.016 0.038],
+     (1.0, 1.0), (0.0, 0.0)),
+    (&quot;LV pair E (sp2 wins)&quot;, :lotka_volterra, (0.7, 1.9), [0.05 0.04; 0.025 0.035],
+     (1.0, 1.0), (0.0, 0.0)),
+]
+
+mct_res = map(mct_pairs) do (nm, mod, gr, A, germ, surv)
+    r = mod === :beverton_holt ?
+        chesson_coexistence(gr, A; model=mod, germination=germ, seed_survival=surv) :
+        chesson_coexistence(gr, A; model=mod)
+    return (nm, r)
+end
+
+md_table([&quot;pair&quot;, &quot;model&quot;, &quot;1 - rho&quot;, &quot;kappa2 / kappa1&quot;, &quot;r_{1-&gt;2}&quot;, &quot;r_{2-&gt;1}&quot;, &quot;outcome&quot;],
+         [[nm, r.model, r.niche_difference, r.fitness_ratio, r.invasion_rate_1,
+           r.invasion_rate_2, r.outcome] for (nm, r) in mct_res]; digits=3)</code></pre><table><tr><th style="text-align: left">pair</th><th style="text-align: right">model</th><th style="text-align: right">1 - rho</th><th style="text-align: right">kappa2 / kappa1</th><th style="text-align: right">r_{1-\&gt;2}</th><th style="text-align: right">r_{2-\&gt;1}</th><th style="text-align: right">outcome</th></tr><tr><td style="text-align: left">Annual pair A (coexistence)</td><td style="text-align: right"><code>beverton_holt</code></td><td style="text-align: right">0.736</td><td style="text-align: right">0.655</td><td style="text-align: right">1.155</td><td style="text-align: right">0.601</td><td style="text-align: right"><code>coexistence</code></td></tr><tr><td style="text-align: left">Annual pair B (sp1 wins)</td><td style="text-align: right"><code>beverton_holt</code></td><td style="text-align: right">0.423</td><td style="text-align: right">0.111</td><td style="text-align: right">1.807</td><td style="text-align: right">-0.945</td><td style="text-align: right"><code>species1_wins</code></td></tr><tr><td style="text-align: left">Annual pair C (priority)</td><td style="text-align: right"><code>beverton_holt</code></td><td style="text-align: right">-0.749</td><td style="text-align: right">0.991</td><td style="text-align: right">-0.477</td><td style="text-align: right">-0.494</td><td style="text-align: right"><code>priority_effect</code></td></tr><tr><td style="text-align: left">LV pair D (coexistence)</td><td style="text-align: right"><code>lotka_volterra</code></td><td style="text-align: right">0.616</td><td style="text-align: right">0.754</td><td style="text-align: right">0.995</td><td style="text-align: right">0.54</td><td style="text-align: right"><code>coexistence</code></td></tr><tr><td style="text-align: left">LV pair E (sp2 wins)</td><td style="text-align: right"><code>lotka_volterra</code></td><td style="text-align: right">0.244</td><td style="text-align: right">4.104</td><td style="text-align: right">-1.471</td><td style="text-align: right">1.55</td><td style="text-align: right"><code>species2_wins</code></td></tr></table><pre><code class="language-julia hljs">nd_coex = collect(range(0.01, 0.90; length=120))
+rho_c = 1.0 .- nd_coex
+nd_prio = collect(range(-0.90, -0.01; length=120))
+rho_p = 1.0 .- nd_prio
+
+plt_mct = plot(; xlabel=&quot;Stabilising niche difference (1 - rho)&quot;,
+               ylabel=&quot;Fitness ratio (kappa2 / kappa1)&quot;,
+               title=&quot;Chesson (2000) coexistence phase diagram&quot;,
+               xlims=(-0.95, 0.95), ylims=(0.15, 6.0), yscale=:log10,
+               legend=:outertopright)
+plot!(plt_mct, nd_coex, 1.0 ./ rho_c; color=:forestgreen, linewidth=2,
+      label=&quot;Coexistence boundary (1/rho, rho)&quot;)
+plot!(plt_mct, nd_coex, rho_c; color=:forestgreen, linewidth=2, label=&quot;&quot;)
+plot!(plt_mct, nd_prio, rho_p; color=:firebrick, linestyle=:dash, linewidth=2,
+      label=&quot;Priority-effect boundary&quot;)
+plot!(plt_mct, nd_prio, 1.0 ./ rho_p; color=:firebrick, linestyle=:dash, linewidth=2,
+      label=&quot;&quot;)
+vline!(plt_mct, [0.0]; color=:gray60, linestyle=:dot, label=&quot;&quot;)
+hline!(plt_mct, [1.0]; color=:gray60, linestyle=:dot, label=&quot;&quot;)
+
+out_cols = Dict(:coexistence =&gt; :forestgreen, :priority_effect =&gt; :firebrick,
+                :species1_wins =&gt; :steelblue, :species2_wins =&gt; :darkorange)
+for (nm, r) in mct_res
+    scatter!(plt_mct, [r.niche_difference], [r.fitness_ratio];
+             color=out_cols[r.outcome], markersize=6, label=nm)
+end
+png_figure(plt_mct)</code></pre><p><img src="../03_ecology_bef_coexistence_and_indicators_files/figure-commonmark/cell-6-output-1.png" alt/></p><h2 id="3.-Conservation-indicators-wired-into-DecisionAnalysis.jl"><a class="docs-heading-anchor" href="#3.-Conservation-indicators-wired-into-DecisionAnalysis.jl">3. Conservation indicators wired into <code>DecisionAnalysis.jl</code></a><a id="3.-Conservation-indicators-wired-into-DecisionAnalysis.jl-1"></a><a class="docs-heading-anchor-permalink" href="#3.-Conservation-indicators-wired-into-DecisionAnalysis.jl" title="Permalink"></a></h2><p>We now evaluate three macro-ecological conservation indicators on illustrative regional monitoring data: the diversity-weighted Living Planet Index (<code>living_planet_index</code>), IUCN Red List Criteria A &amp; B (<code>iucn_criterion_a</code>, <code>iucn_criterion_b</code>), and the Biodiversity Intactness Index (<code>biodiversity_intactness_index</code>):</p><pre><code class="language-julia hljs">years = collect(2014:2023)
+lpi_mat = Union{Missing,Float64}[
+    120 112 106 missing  95  88  84  80  76  72;
+     85  80  78      74  70  66  60  56  52  48;
+    200 198 195     190 185 182 180 176 174 170;
+     60  52  44      38  32  26  22  18  16  14;
+     90  82  76      70  65  60 missing  54  50  45;
+    150 155 152     148 144 140 138 135 130 128;
+     45  38  30      24  18  14  10   8   6   5;
+     70  64  58      50  42  36  30  26  22  18
+]
+groups = [:bird, :bird, :bird, :mammal, :mammal, :mammal, :amphibian, :amphibian]
+gweights = (; bird=0.40, mammal=0.35, amphibian=0.25)
+
+lpi_unw = living_planet_index(lpi_mat; years, n_boot=200, seed=77)
+lpi_w = living_planet_index(lpi_mat; years, groups, group_weights=gweights, n_boot=200,
+                            seed=77)
+
+# IUCN Criterion A on the declining amphibian clade (10-year change) &amp; Criterion B on range
+amp_decline = 100.0 * (1.0 - (5 + 18) / (45 + 70))
+iucn_a = iucn_criterion_a(amp_decline; subcriterion=:A2)
+occ_km = [0.0 0.0; 18.0 2.0; 22.0 14.0; 8.0 20.0; -4.0 10.0; 9.0 9.0]
+eoo = extent_of_occurrence(occ_km)
+aoo = area_of_occupancy(occ_km; cell_size=2.0)
+iucn_b = iucn_criterion_b(; eoo_km2=eoo, aoo_km2=aoo, n_locations=4,
+                          continuing_decline=true)
+
+# Scholes &amp; Biggs (2005) Biodiversity Intactness Index across 4 land-use classes
+bii_res = biodiversity_intactness_index([1.0 0.85 0.50 0.15;
+                                         1.0 0.80 0.45 0.10;
+                                         1.0 0.70 0.30 0.05],
+                                        [350.0, 250.0, 250.0, 150.0],
+                                        [140.0, 90.0, 55.0];
+                                        group_labels=[:birds, :mammals, :amphibians],
+                                        landuse_labels=[:protected, :secondary, :pasture, :urban])
+
+md_table([&quot;indicator&quot;, &quot;estimate&quot;, &quot;interpretation&quot;],
+         [[&quot;Unweighted LPI (2023)&quot;, lpi_unw.index[end],
+           &quot;95% CI [$(fmt(lpi_unw.lower[end])), $(fmt(lpi_unw.upper[end]))]&quot;],
+          [&quot;Diversity-weighted LPI (2023)&quot;, lpi_w.index[end],
+           &quot;95% CI [$(fmt(lpi_w.lower[end])), $(fmt(lpi_w.upper[end]))]&quot;],
+          [&quot;IUCN Criterion A (amphibians)&quot;, amp_decline,
+           &quot;$(iucn_a.category) ($(iucn_a.criteria_string), % decline)&quot;],
+          [&quot;IUCN Criterion B (range)&quot;, eoo,
+           &quot;$(iucn_b.category) ($(iucn_b.criteria_string); EOO=$(fmt(eoo)) km^2, AOO=$(fmt(aoo)) km^2)&quot;],
+          [&quot;Regional BII&quot;, bii_res.bii,
+           &quot;intactness relative to pristine reference (1.0)&quot;]]; digits=3)</code></pre><table><tr><th style="text-align: left">indicator</th><th style="text-align: right">estimate</th><th style="text-align: right">interpretation</th></tr><tr><td style="text-align: left">Unweighted LPI (2023)</td><td style="text-align: right">0.411</td><td style="text-align: right">95% CI [0.236, 0.643]</td></tr><tr><td style="text-align: left">Diversity-weighted LPI (2023)</td><td style="text-align: right">0.415</td><td style="text-align: right">95% CI [0.308, 0.536]</td></tr><tr><td style="text-align: left">IUCN Criterion A (amphibians)</td><td style="text-align: right">80.0</td><td style="text-align: right">CR (A2, % decline)</td></tr><tr><td style="text-align: left">IUCN Criterion B (range)</td><td style="text-align: right">348.0</td><td style="text-align: right">EN (B1ab+2ab; EOO=348.0 km^2, AOO=24.0 km^2)</td></tr><tr><td style="text-align: left">Regional BII</td><td style="text-align: right">0.68</td><td style="text-align: right">intactness relative to pristine reference (1.0)</td></tr></table><pre><code class="language-julia hljs">plt_lpi = plot(years, lpi_unw.index; ribbon=(lpi_unw.index .- lpi_unw.lower,
+                                             lpi_unw.upper .- lpi_unw.index),
+               fillalpha=0.2, color=:steelblue, label=&quot;Unweighted LPI (95% CI)&quot;,
+               xlabel=&quot;Year&quot;, ylabel=&quot;Living Planet Index (2014 = 1.0)&quot;,
+               title=&quot;Living Planet Index trajectory (illustrative regional panel)&quot;,
+               ylims=(0.0, 1.15))
+plot!(plt_lpi, years, lpi_w.index; ribbon=(lpi_w.index .- lpi_w.lower,
+                                           lpi_w.upper .- lpi_w.index),
+      fillalpha=0.2, color=:firebrick, label=&quot;Diversity-weighted LPI (95% CI)&quot;)
+hline!(plt_lpi, [1.0]; color=:gray50, linestyle=:dot, label=&quot;&quot;)
+png_figure(plt_lpi)</code></pre><p><img src="../03_ecology_bef_coexistence_and_indicators_files/figure-commonmark/cell-8-output-1.png" alt/></p><h3 id="Live-conservation-decision-analysis-(DecisionAnalysis.jl)"><a class="docs-heading-anchor" href="#Live-conservation-decision-analysis-(DecisionAnalysis.jl)">Live conservation decision analysis (<code>DecisionAnalysis.jl</code>)</a><a id="Live-conservation-decision-analysis-(DecisionAnalysis.jl)-1"></a><a class="docs-heading-anchor-permalink" href="#Live-conservation-decision-analysis-(DecisionAnalysis.jl)" title="Permalink"></a></h3><p>Finally, we wrap a 4-species community conservation problem in <code>CommunityScenarioProblem</code> and solve it directly in <code>DecisionAnalysis.jl</code> using <code>biodiversity_utility</code> and <code>biodiversity_decision_problem</code>. Every action is compared against the <code>status_quo</code> (<code>no_intervention</code>) baseline under parametric uncertainty in rare-species recovery and restoration effectiveness:</p><pre><code class="language-julia hljs">base_comm = [35.0 22.0 6.0 3.0;
+             28.0 20.0 5.0 2.0;
+             12.0 18.0 8.0 4.0]
+phylo = parse_newick(&quot;((sp1:2.0,sp2:2.0):3.0,(sp3:1.5,sp4:1.5):3.5);&quot;)
+
+function management_effect(M, θ, act)
+    if act === no_intervention
+        return M .* [1.0 1.0 θ.baseline_surv θ.baseline_surv]
+    elseif act === :habitat_restore
+        return M .* [1.0 1.05 (1.0 + θ.restore_boost) (1.0 + θ.restore_boost)]
+    elseif act === :corridor_link
+        return M .* [1.05 1.05 (0.85 + 0.7 * θ.corridor_boost) (0.85 + 0.7 * θ.corridor_boost)]
+    else
+        return M .* [1.20 1.15 0.65 0.55]
+    end
+end
+
+prob = CommunityScenarioProblem(base_comm,
+                                (; baseline_surv=0.6, restore_boost=0.9,
+                                 corridor_boost=0.8);
+                                action_effect=management_effect, tree=phylo, noise_sd=0.05)
+
+rng = Xoshiro(2026)
+n_draws = 120
+draws = (; baseline_surv=0.35 .+ 0.45 .* rand(rng, n_draws),
+         restore_boost=0.15 .+ 1.40 .* rand(rng, n_draws),
+         corridor_boost=0.40 .+ 0.80 .* rand(rng, n_draws))
+
+actions = [:status_quo =&gt; no_intervention,
+           :habitat_restore =&gt; :habitat_restore,
+           :corridor_link =&gt; :corridor_link,
+           :intensive_use =&gt; :intensive_use]
+
+# Weighted objective combining Hill diversity (^1D) and phylogenetic diversity (Faith PD)
+u_bio = biodiversity_utility(:weighted; weights=(; hill_q1=1.0, faith_pd=0.25))
+dp = biodiversity_decision_problem(prob, actions; draws, utility=u_bio,
+                                   baseline=:status_quo, seed=2026)
+
+dec_meu = decide(dp, MaxExpectedUtility())
+dec_mmr = decide(dp, MinimaxRegret())
+evpi_est = evpi(dp, SampleAverage())
+gains = expected_gain_over_baseline(dp)
+
+md_table([&quot;action&quot;, &quot;expected biodiversity utility&quot;, &quot;gain over status_quo&quot;, &quot;optimal rule&quot;],
+         [[String(a), dec_meu.scores[i], gains[i],
+           (a == first_choice(dec_meu) ? &quot;MEU&quot; : &quot;&quot;) *
+           (a == first_choice(dec_mmr) ? (a == first_choice(dec_meu) ? &quot; + MMR&quot; : &quot;MMR&quot;) : &quot;&quot;)]
+          for (i, a) in enumerate(dec_meu.actions)]; digits=3)</code></pre><table><tr><th style="text-align: left">action</th><th style="text-align: right">expected biodiversity utility</th><th style="text-align: right">gain over status_quo</th><th style="text-align: right">optimal rule</th></tr><tr><td style="text-align: left">status_quo</td><td style="text-align: right">6.153</td><td style="text-align: right">0.0</td><td style="text-align: right"></td></tr><tr><td style="text-align: left">habitat_restore</td><td style="text-align: right">6.875</td><td style="text-align: right">0.722</td><td style="text-align: right">MEU + MMR</td></tr><tr><td style="text-align: left">corridor_link</td><td style="text-align: right">6.691</td><td style="text-align: right">0.538</td><td style="text-align: right"></td></tr><tr><td style="text-align: left">intensive_use</td><td style="text-align: right">6.089</td><td style="text-align: right">-0.064</td><td style="text-align: right"></td></tr></table><p>Under the combined Hill + phylogenetic utility, <code>habitat_restore</code> is optimal under Maximum Expected Utility (EVPI = 0.017 ± 0.004 utility units), quantifying directly how much resolving uncertainty in <code>restore_boost</code> and <code>corridor_boost</code> is worth before committing conservation resources.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../02_ecology_functional_phylogenetic_ordination/">« Functional diversity, phylogenetic community structure, and multivariate ordination</a><a class="docs-footer-nextpage" href="../../categorical/">Category-theoretic blueprint »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 30 November 2026 13:36">Monday 30 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

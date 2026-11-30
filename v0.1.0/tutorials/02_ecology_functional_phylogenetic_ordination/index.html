@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Functional diversity, phylogenetic community structure, and multivariate ordination · BiodiversityMetrics.jl</title><meta name="title" content="Functional diversity, phylogenetic community structure, and multivariate ordination · BiodiversityMetrics.jl"/><meta property="og:title" content="Functional diversity, phylogenetic community structure, and multivariate ordination · BiodiversityMetrics.jl"/><meta property="twitter:title" content="Functional diversity, phylogenetic community structure, and multivariate ordination · BiodiversityMetrics.jl"/><meta name="description" content="Documentation for BiodiversityMetrics.jl."/><meta property="og:description" content="Documentation for BiodiversityMetrics.jl."/><meta property="twitter:description" content="Documentation for BiodiversityMetrics.jl."/><meta property="og:url" content="https://ecorecipes.github.io/BiodiversityMetrics.jl/tutorials/02_ecology_functional_phylogenetic_ordination/"/><meta property="twitter:url" content="https://ecorecipes.github.io/BiodiversityMetrics.jl/tutorials/02_ecology_functional_phylogenetic_ordination/"/><link rel="canonical" href="https://ecorecipes.github.io/BiodiversityMetrics.jl/tutorials/02_ecology_functional_phylogenetic_ordination/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">BiodiversityMetrics.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><span class="tocitem">Case studies</span><ul><li><input class="collapse-toggle" id="menuitem-2-1" type="checkbox" checked/><label class="tocitem" for="menuitem-2-1"><span class="docs-label">Ecology</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../01_ecology_chao2014_hill_and_baselga_beta/">Hill-number rarefaction, sample coverage, and Baselga beta-diversity partitioning</a></li><li class="is-active"><a class="tocitem" href>Functional diversity, phylogenetic community structure, and multivariate ordination</a><ul class="internal"><li><a class="tocitem" href="#About-this-case-study"><span>About this case study</span></a></li><li><a class="tocitem" href="#1.-Constrained-ordination-and-PERMANOVA-on-the-1975-Dutch-spider-community"><span>1. Constrained ordination and PERMANOVA on the 1975 Dutch spider community</span></a></li><li><a class="tocitem" href="#2.-Functional-diversity-(Villéger-et-al.-2008;-Laliberté-and-Legendre-2010)"><span>2. Functional diversity (Villéger et al. 2008; Laliberté &amp; Legendre 2010)</span></a></li><li><a class="tocitem" href="#3.-Phylogenetic-community-structure-(Faith-1992;-Webb-et-al.-2002;-Chao-et-al.-2010)"><span>3. Phylogenetic community structure (Faith 1992; Webb et al. 2002; Chao et al. 2010)</span></a></li><li><a class="tocitem" href="#4.-Spatial-diversity-mapping-from-EcologicalDistributionModels.jl"><span>4. Spatial diversity mapping from <code>EcologicalDistributionModels.jl</code></span></a></li></ul></li><li><a class="tocitem" href="../03_ecology_bef_coexistence_and_indicators/">Biodiversity-ecosystem functioning, Modern Coexistence Theory, and conservation indicators</a></li></ul></li></ul></li><li><a class="tocitem" href="../../categorical/">Category-theoretic blueprint</a></li><li><span class="tocitem">API Reference</span><ul><li><a class="tocitem" href="../../api/hill/">Hill numbers, coverage and rarefaction</a></li><li><a class="tocitem" href="../../api/beta_functional/">Beta and functional diversity</a></li><li><a class="tocitem" href="../../api/phylogenetic/">Phylogenetic diversity</a></li><li><a class="tocitem" href="../../api/ordination/">Ordination and PERMANOVA</a></li><li><a class="tocitem" href="../../api/bef_indicators/">BEF, coexistence and indicators</a></li><li><a class="tocitem" href="../../api/interfaces/">Ecosystem interfaces and exceptions</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Case studies</a></li><li><a class="is-disabled">Ecology</a></li><li class="is-active"><a href>Functional diversity, phylogenetic community structure, and multivariate ordination</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Functional diversity, phylogenetic community structure, and multivariate ordination</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ecorecipes/BiodiversityMetrics.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ecorecipes/BiodiversityMetrics.jl/blob/main/docs/src/tutorials/02_ecology_functional_phylogenetic_ordination.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Functional-diversity,-phylogenetic-community-structure,-and-multivariate-ordination"><a class="docs-heading-anchor" href="#Functional-diversity,-phylogenetic-community-structure,-and-multivariate-ordination">Functional diversity, phylogenetic community structure, and multivariate ordination</a><a id="Functional-diversity,-phylogenetic-community-structure,-and-multivariate-ordination-1"></a><a class="docs-heading-anchor-permalink" href="#Functional-diversity,-phylogenetic-community-structure,-and-multivariate-ordination" title="Permalink"></a></h1><p>Simon Frost</p><ul><li><a href="#about-this-case-study">About this case study</a></li><li><a href="#1-constrained-ordination-and-permanova-on-the-1975-dutch-spider-community">1. Constrained ordination and PERMANOVA on the 1975 Dutch spider community</a></li><li><a href="#2-functional-diversity-villéger-et-al-2008-laliberté--legendre-2010">2. Functional diversity (Villéger et al. 2008; Laliberté &amp; Legendre 2010)</a></li><li><a href="#3-phylogenetic-community-structure-faith-1992-webb-et-al-2002-chao-et-al-2010">3. Phylogenetic community structure (Faith 1992; Webb et al. 2002; Chao et al. 2010)</a></li><li><a href="#4-spatial-diversity-mapping-from-ecologicaldistributionmodelsjl">4. Spatial diversity mapping from <code>EcologicalDistributionModels.jl</code></a></li></ul><h2 id="About-this-case-study"><a class="docs-heading-anchor" href="#About-this-case-study">About this case study</a><a id="About-this-case-study-1"></a><a class="docs-heading-anchor-permalink" href="#About-this-case-study" title="Permalink"></a></h2><p>Part 1 replicates the classic constrained and unconstrained multivariate ordination of the 1975 Dutch hunting spider community (van der Aart &amp; Smeenk-Enserink 1975, <em>Netherlands Journal of Zoology</em> 25:1–45; ter Braak 1986, <em>Ecology</em> 67:1167–1179) using Redundancy Analysis (<code>fit_rda</code>), Canonical Correspondence Analysis (<code>fit_cca</code>), multi-start NMDS (<code>fit_nmds</code>), Lingoes-corrected PCoA (<code>fit_pcoa</code>), and Anderson (2001) PERMANOVA (<code>permanova</code>). Part 2 illustrates multidimensional functional diversity (Villéger et al. 2008; Laliberté &amp; Legendre 2010; Chao et al. 2019) and phylogenetic community structure (Faith 1992; Webb et al. 2002; Chao et al. 2010) on clearly labelled illustrative spider functional traits and genus-level phylogeny, and demonstrates spatial diversity mapping from <code>EcologicalDistributionModels.jl</code> prediction surfaces.</p><pre><code class="language-julia hljs">using BiodiversityMetrics
+using EcologicalDistributionModels: EnvironmentalGrid, SpatialPrediction
+using Plots
+using Random
+using Statistics
+include(joinpath(&quot;..&quot;, &quot;_common.jl&quot;))</code></pre><h2 id="1.-Constrained-ordination-and-PERMANOVA-on-the-1975-Dutch-spider-community"><a class="docs-heading-anchor" href="#1.-Constrained-ordination-and-PERMANOVA-on-the-1975-Dutch-spider-community">1. Constrained ordination and PERMANOVA on the 1975 Dutch spider community</a><a id="1.-Constrained-ordination-and-PERMANOVA-on-the-1975-Dutch-spider-community-1"></a><a class="docs-heading-anchor-permalink" href="#1.-Constrained-ordination-and-PERMANOVA-on-the-1975-Dutch-spider-community" title="Permalink"></a></h2><p>We load the exact published 28-site <span>$\times$</span> 12-species spider abundances and six <span>$\log(x+1)$</span>-transformed dune habitat covariates (<code>soil_dry</code>, <code>bare_sand</code>, <code>fallen_leaves</code>, <code>moss</code>, <code>herb_layer</code>, <code>reflection</code>) from van der Aart &amp; Smeenk-Enserink (1975, Tables 1–2):</p><pre><code class="language-julia hljs">species = [:Alopacce, :Alopcune, :Alopfabr, :Arctlute, :Arctperi, :Auloalbi,
+           :Pardlugu, :Pardmont, :Pardnigr, :Pardpull, :Trocterr, :Zoraspin]
+
+spider = [25 10  0  0  0  4  0 60  12  45  57  4;
+           0  2  0  0  0 30  1  1  15  37  65  9;
+          15 20  2  2  0  9  1 29  18  45  66  1;
+           2  6  0  1  0 24  1  7  29  94  86 25;
+           1 20  0  2  0  9  1  2 135  76  91 17;
+           0  6  0  6  0  6  0 11  27  24  63 34;
+           2  7  0 12  0 16  1 30  89 105 118 16;
+           0 11  0  0  0  7 55  2   2   1  30  3;
+           1  1  0  0  0  0  0 26   1   1   2  0;
+           3  0  1  0  0  0  0 22   0   0   1  0;
+          15  1  2  0  0  1  0 95   0   1   4  0;
+          16 13  0  0  0  0  0 96   1   8  13  0;
+           3 43  1  2  0 18  1 24  53  72  97 22;
+           0  2  0  1  0  4  3 14  15  72  94 32;
+           0  0  0  0  0  0  6  0   0   0  25  3;
+           0  3  0  0  0  0  6  0   2   0  28  4;
+           0  0  0  0  0  0  2  0   0   0  23  2;
+           0  1  0  0  0  0  5  0   0   0  25  0;
+           0  1  0  0  0  0 12  0   1   0  22  3;
+           0  2  0  0  0  0 13  0   0   0  22  2;
+           0  1  0  0  0  0 16  1   0   1  18  2;
+           7  0 16  0  4  0  0  2   0   0   1  0;
+          17  0 15  0  7  0  2  6   0   0   1  0;
+          11  0 20  0  5  0  0  3   0   0   0  0;
+           9  1  9  0  0  2  1 11   6   0  16  6;
+           3  0  6  0 18  0  0  0   0   0   1  0;
+          29  0 11  0  4  0  0  1   0   0   0  0;
+          15  0 14  0  1  0  0  6   0   0   2  0]
+
+env_names = [:soil_dry, :bare_sand, :fallen_leaves, :moss, :herb_layer, :reflection]
+env_raw = [ 9.3  0   0 20  85 49;
+           20.1  0   5  2  95  4;
+           11.9  0   0 10  99 39;
+           13.5  0   0 10 100 19;
+           19.4  0   0  0 100  9;
+           28.4 10  30 10  30  1;
+           23.0  0   0  1 100  9;
+           12.8  0  70  2  30  1;
+           11.0  0   0 75  25 29;
+            8.0 50   0 30  20 39;
+            8.2  0   0 60  40 39;
+            8.9  0   0 45  55 39;
+           32.7  5   5  1  90 29;
+           20.9  0   0  5  95  2;
+           25.3  0  80  1  20  1;
+           19.7  0  99  1   1  0;
+           27.0  0  85  1  20  2;
+           21.7  0  80  0  20  2;
+           17.6  0  90  4   4  0;
+           21.4  0  98  1   1  0;
+           18.6  0  95  1   5  0;
+            2.5 25   0 75   1 49;
+            2.3 20   0 55  25 59;
+            4.2 25   0 55  20 54;
+            5.2 35   0  2  60  9;
+            1.7 90   0  5   5 79;
+            1.6 10   0 45  30 39;
+            1.6 30   0 40  30 39]
+env = log1p.(env_raw)
+
+habitats = [:wet, :wet, :wet, :wet, :wet, :wet, :wet, :wood, :moss, :moss, :moss, :moss,
+            :wet, :wet, :wood, :wood, :wood, :wood, :wood, :wood, :wood, :sand, :sand,
+            :sand, :sand, :sand, :sand, :sand]
+
+rda_fit = fit_rda(spider, env; n_perm=999, seed=1986)
+cca_fit = fit_cca(spider, env; n_perm=999, seed=1986)
+D_bc = dissimilarity_matrix(spider; metric=:bray_curtis)
+pm = permanova(D_bc, habitats; n_perm=999, seed=1986)
+nmds_fit = fit_nmds(D_bc; k=2, n_starts=20, seed=1986)
+pcoa_ling = fit_pcoa(D_bc; correction=:lingoes)
+
+md_table([&quot;method&quot;, &quot;total inertia / SS&quot;, &quot;constrained / model&quot;, &quot;R2 (adj R2)&quot;, &quot;pseudo-F&quot;,
+          &quot;p-value&quot;],
+         [[&quot;RDA (6 env covariates)&quot;, rda_fit.total_inertia, rda_fit.constrained_inertia,
+           &quot;$(fmt(rda_fit.r_squared)) ($(fmt(rda_fit.adj_r_squared)))&quot;, rda_fit.pseudo_f,
+           rda_fit.p_value],
+          [&quot;CCA (6 env covariates)&quot;, cca_fit.total_inertia, cca_fit.constrained_inertia,
+           fmt(cca_fit.proportion_constrained), cca_fit.pseudo_f, cca_fit.p_value],
+          [&quot;PERMANOVA (4 habitats)&quot;, pm.ss_total, pm.ss_model, fmt(pm.r_squared),
+           pm.pseudo_f, pm.p_value]]; digits=4)</code></pre><table><tr><th style="text-align: left">method</th><th style="text-align: right">total inertia / SS</th><th style="text-align: right">constrained / model</th><th style="text-align: right">R2 (adj R2)</th><th style="text-align: right">pseudo-F</th><th style="text-align: right">p-value</th></tr><tr><td style="text-align: left">RDA (6 env covariates)</td><td style="text-align: right">4553.0278</td><td style="text-align: right">3095.2802</td><td style="text-align: right">0.68 (0.588)</td><td style="text-align: right">7.4317</td><td style="text-align: right">0.001</td></tr><tr><td style="text-align: left">CCA (6 env covariates)</td><td style="text-align: right">1.923</td><td style="text-align: right">1.2361</td><td style="text-align: right">0.643</td><td style="text-align: right">6.298</td><td style="text-align: right">0.001</td></tr><tr><td style="text-align: left">PERMANOVA (4 habitats)</td><td style="text-align: right">8.1636</td><td style="text-align: right">6.2361</td><td style="text-align: right">0.764</td><td style="text-align: right">25.882</td><td style="text-align: right">0.001</td></tr></table><p>All three multivariate tests confirm overwhelming environmental sorting (<span>$p = 0.001$</span>): CCA matches ter Braak (1986) and <code>vegan::cca</code> to machine precision (total inertia <span>$1.9230$</span>, constrained inertia <span>$1.2361$</span>, first two canonical eigenvalues <span>$\lambda_1 = 0.6362$</span> and <span>$\lambda_2 = 0.3144$</span>), while PERMANOVA shows the four dune habitats explain <span>$76.4\%$</span> of Bray–Curtis community dissimilarity (<span>$F_{3,24} = 25.882$</span>). Multi-start NMDS converges cleanly with Kruskal stress-1 = 0.099, and Lingoes correction eliminates all negative Bray–Curtis PCoA eigenvalues (<span>$c_1 =$</span> 0.063).</p><pre><code class="language-julia hljs">hab_order = [:wet, :wood, :moss, :sand]
+colours = Dict(:wet =&gt; :steelblue, :wood =&gt; :forestgreen, :moss =&gt; :darkorange,
+               :sand =&gt; :firebrick)
+
+p_cca = plot(; xlabel=&quot;CCA1 (eig = $(fmt(cca_fit.constrained_eigenvalues[1])))&quot;,
+             ylabel=&quot;CCA2 (eig = $(fmt(cca_fit.constrained_eigenvalues[2])))&quot;,
+             title=&quot;CCA of 1975 Dutch spiders&quot;, legend=:topright)
+for h in hab_order
+    idx = findall(==(h), habitats)
+    scatter!(p_cca, cca_fit.site_scores_lc[idx, 1], cca_fit.site_scores_lc[idx, 2];
+             color=colours[h], markersize=5, label=String(h))
+end
+# Overlay scaled environmental biplot arrows
+for (j, nm) in enumerate(env_names)
+    bx = 2.2 * cca_fit.biplot_scores[j, 1]
+    by = 2.2 * cca_fit.biplot_scores[j, 2]
+    plot!(p_cca, [0.0, bx], [0.0, by]; color=:gray30, arrow=true, linewidth=1.2, label=&quot;&quot;)
+    annotate!(p_cca, 1.12 * bx, 1.12 * by, text(String(nm), 7, :gray20))
+end
+
+p_nmds = plot(; xlabel=&quot;NMDS1&quot;, ylabel=&quot;NMDS2&quot;,
+              title=&quot;NMDS (Bray-Curtis, stress = $(fmt(nmds_fit.stress)))&quot;,
+              legend=:topright)
+for h in hab_order
+    idx = findall(==(h), habitats)
+    scatter!(p_nmds, nmds_fit.coordinates[idx, 1], nmds_fit.coordinates[idx, 2];
+             color=colours[h], markersize=5, label=String(h))
+end
+png_figure(plot(p_cca, p_nmds; layout=(1, 2), size=(840, 380)))</code></pre><p><img src="../02_ecology_functional_phylogenetic_ordination_files/figure-commonmark/cell-4-output-1.png" alt/></p><h2 id="2.-Functional-diversity-(Villéger-et-al.-2008;-Laliberté-and-Legendre-2010)"><a class="docs-heading-anchor" href="#2.-Functional-diversity-(Villéger-et-al.-2008;-Laliberté-and-Legendre-2010)">2. Functional diversity (Villéger et al. 2008; Laliberté &amp; Legendre 2010)</a><a id="2.-Functional-diversity-(Villéger-et-al.-2008;-Laliberté-and-Legendre-2010)-1"></a><a class="docs-heading-anchor-permalink" href="#2.-Functional-diversity-(Villéger-et-al.-2008;-Laliberté-and-Legendre-2010)" title="Permalink"></a></h2><p>To demonstrate multidimensional functional diversity (<code>FRic</code>, <code>FEve</code>, <code>FDiv</code>, <code>FDis</code>, <code>rao_q</code>, and <code>functional_hill_number</code>) on the same 12 spider species, we construct an <strong>illustrative</strong> 3-trait table reflecting body length (mm), relative leg length index (cursoriality), and thermal/desiccation tolerance (standardised to zero mean and unit SD):</p><pre><code class="language-julia hljs"># Illustrative 12 x 3 functional traits: [body_length_mm, cursoriality, xerophily]
+spider_traits = [9.5 0.65 0.70;   # Alopacce
+                 7.8 0.60 0.55;   # Alopcune
+                 11.0 0.72 0.90;  # Alopfabr
+                 8.5 0.45 0.15;   # Arctlute
+                 7.5 0.50 0.95;   # Arctperi
+                 4.5 0.55 0.25;   # Auloalbi
+                 5.8 0.80 0.35;   # Pardlugu
+                 6.0 0.78 0.75;   # Pardmont
+                 5.4 0.75 0.30;   # Pardnigr
+                 5.2 0.74 0.20;   # Pardpull
+                 10.5 0.40 0.30;  # Trocterr
+                 5.5 0.62 0.40]   # Zoraspin
+
+hab_comm = vcat([sum(spider[habitats .== h, :]; dims=1) for h in hab_order]...)
+fd_hab = functional_diversity(hab_comm, spider_traits; stand=true, labels=hab_order,
+                              rao_convention=:linear)
+
+md_table([&quot;habitat&quot;, &quot;S&quot;, &quot;FRic (3D hull)&quot;, &quot;FEve&quot;, &quot;FDiv&quot;, &quot;FDis&quot;, &quot;Rao Q&quot;, &quot;CWM xerophily&quot;],
+         [[String(fd_hab.labels[i]), fd_hab.richness[i], fd_hab.fric[i], fd_hab.feve[i],
+           fd_hab.fdiv[i], fd_hab.fdis[i], fd_hab.rao_q[i], fd_hab.cwm[i, 3]]
+          for i in eachindex(hab_order)]; digits=3)</code></pre><table><tr><th style="text-align: left">habitat</th><th style="text-align: right">S</th><th style="text-align: right">FRic (3D hull)</th><th style="text-align: right">FEve</th><th style="text-align: right">FDiv</th><th style="text-align: right">FDis</th><th style="text-align: right">Rao Q</th><th style="text-align: right">CWM xerophily</th></tr><tr><td style="text-align: left">wet</td><td style="text-align: right">11</td><td style="text-align: right">3.801</td><td style="text-align: right">0.556</td><td style="text-align: right">0.866</td><td style="text-align: right">1.621</td><td style="text-align: right">1.939</td><td style="text-align: right">0.334</td></tr><tr><td style="text-align: left">wood</td><td style="text-align: right">8</td><td style="text-align: right">1.95</td><td style="text-align: right">0.662</td><td style="text-align: right">0.916</td><td style="text-align: right">1.713</td><td style="text-align: right">1.853</td><td style="text-align: right">0.336</td></tr><tr><td style="text-align: left">moss</td><td style="text-align: right">8</td><td style="text-align: right">3.086</td><td style="text-align: right">0.549</td><td style="text-align: right">0.865</td><td style="text-align: right">0.904</td><td style="text-align: right">1.026</td><td style="text-align: right">0.688</td></tr><tr><td style="text-align: left">sand</td><td style="text-align: right">10</td><td style="text-align: right">7.049</td><td style="text-align: right">0.655</td><td style="text-align: right">0.859</td><td style="text-align: right">1.136</td><td style="text-align: right">1.58</td><td style="text-align: right">0.751</td></tr></table><p>Community-weighted mean xerophily tracks the dune microclimate cleanly from <code>wet</code> (<span>$0.334$</span>) and <code>wood</code> (<span>$0.336$</span>) up to <code>moss</code> (<span>$0.688$</span>) and open <code>sand</code> (<span>$0.751$</span>), while <code>sand</code> dunes enclose the largest 3D functional convex-hull volume (<code>FRic = 7.049</code>) because they combine small cursorial species with large open-dune xerophiles (<em>Alopecosa fabrilis</em> and <em>Arctosa perita</em>).</p><h2 id="3.-Phylogenetic-community-structure-(Faith-1992;-Webb-et-al.-2002;-Chao-et-al.-2010)"><a class="docs-heading-anchor" href="#3.-Phylogenetic-community-structure-(Faith-1992;-Webb-et-al.-2002;-Chao-et-al.-2010)">3. Phylogenetic community structure (Faith 1992; Webb et al. 2002; Chao et al. 2010)</a><a id="3.-Phylogenetic-community-structure-(Faith-1992;-Webb-et-al.-2002;-Chao-et-al.-2010)-1"></a><a class="docs-heading-anchor-permalink" href="#3.-Phylogenetic-community-structure-(Faith-1992;-Webb-et-al.-2002;-Chao-et-al.-2010)" title="Permalink"></a></h2><p>Using an <strong>illustrative</strong> ultrametric genus-level phylogeny separating Miturgidae (<em>Zora spinimana</em>) from the five Lycosidae genera (<em>Alopecosa</em>, <em>Arctosa</em>, <em>Aulonia</em>, <em>Pardosa</em>, <em>Trochosa</em>), we compute Faith’s PD, phylogenetic Hill numbers <span>${}^q \mathrm{PD}$</span>, and null-model standardised effect sizes (<code>ses_mpd</code>, <code>ses_mntd</code>, 499 seeded permutations):</p><pre><code class="language-julia hljs"># Miturgidae (Zoraspin) as outgroup to the five Lycosidae genera (root depth 18.0)
+spider_nwk = &quot;(((((Alopacce:2.0,Alopcune:2.0):1.0,Alopfabr:3.0):5.0,&quot; *
+             &quot;(Arctlute:2.5,Arctperi:2.5):5.5):4.0,&quot; *
+             &quot;(((Pardlugu:1.5,Pardmont:1.5):1.0,(Pardnigr:1.2,Pardpull:1.2):1.3):4.5,&quot; *
+             &quot;(Auloalbi:5.0,Trocterr:5.0):2.0):5.0):6.0,Zoraspin:18.0);&quot;
+tree = parse_newick(spider_nwk)
+
+pds = faith_pd(hab_comm, tree; species=species)
+pd_q1 = phylogenetic_hill_number(hab_comm, tree, 1.0; species=species)
+pd_q2 = phylogenetic_hill_number(hab_comm, tree, 2.0; species=species)
+s_mpd = ses_mpd(hab_comm, tree; species=species, null_model=:taxa_labels, n_runs=499,
+                seed=42, labels=hab_order)
+s_mntd = ses_mntd(hab_comm, tree; species=species, null_model=:taxa_labels, n_runs=499,
+                  seed=42, labels=hab_order)
+
+md_table([&quot;habitat&quot;, &quot;Faith PD (^0PD)&quot;, &quot;^1PD&quot;, &quot;^2PD&quot;, &quot;NRI (-z_MPD)&quot;, &quot;p (MPD)&quot;,
+          &quot;NTI (-z_MNTD)&quot;],
+         [[String(hab_order[i]), pds[i], pd_q1[i], pd_q2[i], s_mpd.index_values[i],
+           s_mpd.p_value[i], s_mntd.index_values[i]] for i in eachindex(hab_order)];
+         digits=3)</code></pre><table><tr><th style="text-align: left">habitat</th><th style="text-align: right">Faith PD (^0PD)</th><th style="text-align: right">^1PD</th><th style="text-align: right">^2PD</th><th style="text-align: right">NRI (-z_MPD)</th><th style="text-align: right">p (MPD)</th><th style="text-align: right">NTI (-z_MNTD)</th></tr><tr><td style="text-align: left">wet</td><td style="text-align: right">78.2</td><td style="text-align: right">38.837</td><td style="text-align: right">29.075</td><td style="text-align: right">0.065</td><td style="text-align: right">0.24</td><td style="text-align: right">-0.982</td></tr><tr><td style="text-align: left">wood</td><td style="text-align: right">65.2</td><td style="text-align: right">33.122</td><td style="text-align: right">26.36</td><td style="text-align: right">0.609</td><td style="text-align: right">0.368</td><td style="text-align: right">-0.925</td></tr><tr><td style="text-align: left">moss</td><td style="text-align: right">50.7</td><td style="text-align: right">27.573</td><td style="text-align: right">23.378</td><td style="text-align: right">1.569</td><td style="text-align: right">0.074</td><td style="text-align: right">1.647</td></tr><tr><td style="text-align: left">sand</td><td style="text-align: right">77.0</td><td style="text-align: right">37.99</td><td style="text-align: right">28.832</td><td style="text-align: right">-0.569</td><td style="text-align: right">0.61</td><td style="text-align: right">-1.035</td></tr></table><h2 id="4.-Spatial-diversity-mapping-from-EcologicalDistributionModels.jl"><a class="docs-heading-anchor" href="#4.-Spatial-diversity-mapping-from-EcologicalDistributionModels.jl">4. Spatial diversity mapping from <code>EcologicalDistributionModels.jl</code></a><a id="4.-Spatial-diversity-mapping-from-EcologicalDistributionModels.jl-1"></a><a class="docs-heading-anchor-permalink" href="#4.-Spatial-diversity-mapping-from-EcologicalDistributionModels.jl" title="Permalink"></a></h2><p>Finally, loading <code>EcologicalDistributionModels</code> activates <code>BiodiversityMetricsEDMExt</code>, allowing us to stack single-species <code>SpatialPrediction</code> surfaces directly into a spatial Hill-number map (<code>community_diversity_map</code>) and spatial Baselga beta-diversity summary (<code>beta_diversity_from_sdm</code>) over an illustrative coastal moisture-and-sand gradient:</p><pre><code class="language-julia hljs">xs = collect(range(0.0, 10.0; length=12))
+ys = collect(range(0.0, 10.0; length=12))
+moisture = [exp(-0.25 * x) for _ in ys, x in xs]
+canopy = [exp(-0.2 * (y - 5.0)^2) for y in ys, _ in xs]
+grid = EnvironmentalGrid(xs, ys, (; moisture, canopy))
+
+# Illustrative habitat-suitability surfaces for 4 contrasting dune guilds
+preds = [SpatialPrediction(grid, clamp.(0.85 .* moisture, 0.02, 0.98)),
+         SpatialPrediction(grid, clamp.(0.90 .* (1.0 .- moisture), 0.02, 0.98)),
+         SpatialPrediction(grid, clamp.(0.85 .* canopy, 0.02, 0.98)),
+         SpatialPrediction(grid, clamp.(0.55 .* (1.0 .- canopy) .+ 0.25 .* moisture, 0.02, 0.98))]
+
+dmap = community_diversity_map(preds; q=1.0)
+bsdm = beta_diversity_from_sdm(preds; family=:sorensen, threshold=0.5, sample_cells=40,
+                               seed=11)
+
+p_map = heatmap(xs, ys, dmap.alpha_map; xlabel=&quot;Distance inland (km)&quot;,
+                ylabel=&quot;Alongshore (km)&quot;, color=:viridis,
+                title=&quot;SDM spatial ^1D (alpha=$(fmt(dmap.mean_alpha)), beta=$(fmt(dmap.beta)), gamma=$(fmt(dmap.gamma)))&quot;)
+png_figure(p_map)</code></pre><p><img src="../02_ecology_functional_phylogenetic_ordination_files/figure-commonmark/cell-7-output-1.png" alt/></p><p>The stacked SDM landscape satisfies Jost’s exact multiplicative partition (<span>$\gamma = \alpha \times \beta =$</span> 3.858) and decomposes thresholded spatial incidence dissimilarity into turnover <span>$\beta_{\text{SIM}} =$</span> 0.892 plus nestedness <span>$\beta_{\text{SNE}} =$</span> 0.016.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../01_ecology_chao2014_hill_and_baselga_beta/">« Hill-number rarefaction, sample coverage, and Baselga beta-diversity partitioning</a><a class="docs-footer-nextpage" href="../03_ecology_bef_coexistence_and_indicators/">Biodiversity-ecosystem functioning, Modern Coexistence Theory, and conservation indicators »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 30 November 2026 13:36">Monday 30 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
