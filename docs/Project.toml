@@ -1,0 +1,14 @@
+[deps]
+BiodiversityMetrics = "37ddcec5-091c-4025-a592-8dd403452901"
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+EcologicalInterfaces = "8e6d5b20-9a4f-4c72-b61e-3f2d7c8a9104"
+
+[sources]
+BiodiversityMetrics = {path = ".."}
+EcologicalInterfaces = {rev = "main", url = "https://github.com/ecorecipes/EcologicalInterfaces.jl"}
+
+[compat]
+BiodiversityMetrics = "0.1"
+Documenter = "1"
+EcologicalInterfaces = "0.1"
+julia = "1.13"
