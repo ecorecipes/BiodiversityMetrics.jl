@@ -22,8 +22,7 @@ function tutorial_pages()
     end
 end
 
-reference = Any["Category-theoretic blueprint" => "categorical.md",
-                "API Reference" => ["Hill numbers, coverage and rarefaction" => "api/hill.md",
+reference = Any["API Reference" => ["Hill numbers, coverage and rarefaction" => "api/hill.md",
                                     "Beta and functional diversity" => "api/beta_functional.md",
                                     "Phylogenetic diversity" => "api/phylogenetic.md",
                                     "Ordination and PERMANOVA" => "api/ordination.md",

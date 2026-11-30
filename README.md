@@ -37,7 +37,7 @@ analysis, and conservation status indicators for the `ecorecipes` Julia ecosyste
   calculators, and Scholes & Biggs (2005) Biodiversity Intactness Index.
 - **Ecosystem integration**: implements `EcologicalInterfaces`, `StatsAPI`, and `Tables.jl`,
   with optional weak-dependency extensions for `ResilienceCore.jl`, `DecisionAnalysis.jl`,
-  and `EcologicalDistributionModels.jl` while remaining strictly Catlab-free (ADR 0009).
+  and `EcologicalDistributionModels.jl`.
 
 ## Quick example
 
@@ -55,6 +55,3 @@ cs = coverage_standardized_diversity(counts, 0.95; qs=[0.0, 1.0, 2.0])
   `.html`, and `.pdf`) and are synced to `docs/src/tutorials/`.
 - Cross-language numerical validation against R (`vegan`, `FD`, `hillR`, `iNEXT`, `ape`,
   `picante`, `betapart`) and Python (`numpy`, `scipy`) is documented in `validation/README.md`.
-- The category-theoretic blueprint connecting Leinster (2021) magnitude of enriched
-  categories, Jost's chain rule, and phylogenetic polymatroids sits in
-  `docs/src/categorical.md`.

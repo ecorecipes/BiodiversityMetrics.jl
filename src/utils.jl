@@ -1,4 +1,4 @@
-# Shared input-validation, numerical, and label helpers (strictly Catlab-free, zero Core.Box).
+# Shared input-validation, numerical, and label helpers (zero Core.Box).
 
 function _check_nonneg_vector(v::AbstractVector{<:Real}, name::Symbol)
     isempty(v) &&

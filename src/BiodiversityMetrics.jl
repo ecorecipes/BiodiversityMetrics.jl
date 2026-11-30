@@ -36,8 +36,6 @@ Provides:
 - **Ecosystem bridges**: `EcologicalInterfaces` verbs, `Tables.jl` row access, and optional
   weak-dependency extensions for `ResilienceCore.jl`, `DecisionAnalysis.jl`, and
   `EcologicalDistributionModels.jl`.
-
-Strictly Catlab-free core (ADR 0009).
 """
 module BiodiversityMetrics
 

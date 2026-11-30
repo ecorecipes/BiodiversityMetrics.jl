@@ -27,7 +27,7 @@ quantification for the `ecorecipes` Julia ecosystem (Julia 1.13+):
   Biggs (2005) Biodiversity Intactness Index.
 - **Ecosystem integration**: implements `EcologicalInterfaces`, `StatsAPI`, and `Tables.jl`,
   with optional weak-dependency extensions for `ResilienceCore.jl`, `DecisionAnalysis.jl`,
-  and `EcologicalDistributionModels.jl` while remaining strictly Catlab-free (ADR 0009).
+  and `EcologicalDistributionModels.jl`.
 
 ## Quick start
 
@@ -43,11 +43,8 @@ cs = coverage_standardized_diversity(counts, 0.95; qs=[0.0, 1.0, 2.0])
 lh = loreau_hector_partition([220.0, 480.0, 150.0, 360.0], [75.0, 145.0, 62.0, 115.0])
 ```
 
-## Architecture & cross-language verification
+## Cross-language verification
 
-- See the [Category-theoretic blueprint](categorical.md) for the mathematical foundations
-  (Leinster 2021 magnitude of enriched categories, Jost's multiplicative chain rule,
-  phylogenetic submodular rank functors, and exact BEF additivity).
-- Every numerical routine is validated against R (`vegan`, `FD`, `hillR`, `iNEXT`, `ape`,
-  `picante`, `betapart`) and Python (`numpy`, `scipy`) in `validation/README.md` and
-  enforced on every test run via `test/test_validation.jl`.
+Every numerical routine is validated against R (`vegan`, `FD`, `hillR`, `iNEXT`, `ape`,
+`picante`, `betapart`) and Python (`numpy`, `scipy`) in `validation/README.md` and
+enforced on every test run via `test/test_validation.jl`.

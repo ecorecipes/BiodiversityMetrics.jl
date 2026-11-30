@@ -1,4 +1,4 @@
-# Typed exception hierarchy for BiodiversityMetrics (ADR 0013).
+# Typed exception hierarchy for BiodiversityMetrics.
 
 """
     BiodiversityError <: Exception
