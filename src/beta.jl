@@ -15,8 +15,10 @@ struct DissimilarityMatrix
     values::Matrix{Float64}
     labels::Vector{Symbol}
     metric::Symbol
-    function DissimilarityMatrix(values::AbstractMatrix{<:Real},
-                                 labels::AbstractVector{Symbol}, metric::Symbol)
+    function DissimilarityMatrix(
+            values::AbstractMatrix{<:Real},
+            labels::AbstractVector{Symbol}, metric::Symbol
+        )
         Dm = _check_dissimilarity_matrix(values, :values)
         length(labels) == size(Dm, 1) ||
             throw(ArgumentError("labels length must match matrix dimension $(size(Dm, 1))"))
@@ -48,10 +50,14 @@ Compute a pairwise site × site dissimilarity matrix from a site × species comm
 - `:chord`: Euclidean distance on ``L_2``-normalised rows ``x_k / \\|x\\|_2``.
 - `:euclidean`: Euclidean distance ``\\|x - y\\|_2``.
 """
-function dissimilarity_matrix(comm::AbstractMatrix{<:Real}; metric::Symbol=:bray_curtis,
-                              binary::Bool=false, labels=nothing)
-    valid = (:jaccard, :sorensen, :bray_curtis, :horn, :morisita, :hellinger, :chord,
-             :euclidean)
+function dissimilarity_matrix(
+        comm::AbstractMatrix{<:Real}; metric::Symbol = :bray_curtis,
+        binary::Bool = false, labels = nothing
+    )
+    valid = (
+        :jaccard, :sorensen, :bray_curtis, :horn, :morisita, :hellinger, :chord,
+        :euclidean,
+    )
     metric in valid ||
         throw(ArgumentError("metric must be one of $valid; got :$metric"))
     M = _check_abundance_matrix(comm, :comm)
@@ -124,7 +130,7 @@ function dissimilarity_matrix(comm::AbstractMatrix{<:Real}; metric::Symbol=:bray
             D[j, i] = d
         end
     elseif metric === :morisita
-        row_s = vec(sum(X; dims=2))
+        row_s = vec(sum(X; dims = 2))
         lam = zeros(Float64, N)
         @inbounds for i in 1:N
             ni = row_s[i]
@@ -251,8 +257,10 @@ Compute pairwise Baselga beta-diversity partitioning:
   abundance decomposition ``\\beta_{\\text{BRAY}} = \\beta_{\\text{BRAY.BAL}} + \\beta_{\\text{BRAY.GRA}}``
   (balanced variation in abundance + abundance gradient).
 """
-function baselga_beta(comm::AbstractMatrix{<:Real}; family::Symbol=:sorensen,
-                      labels=nothing)
+function baselga_beta(
+        comm::AbstractMatrix{<:Real}; family::Symbol = :sorensen,
+        labels = nothing
+    )
     family in (:sorensen, :jaccard, :bray_curtis) ||
         throw(ArgumentError("family must be :sorensen, :jaccard, or :bray_curtis; got :$family"))
     M = _check_abundance_matrix(comm, :comm)
@@ -350,14 +358,18 @@ Compute exact multi-site Baselga beta-diversity partitioning (Baselga 2010, 2012
 matching `betapart::beta.multi` and `betapart::beta.multi.abund`) for `:sorensen`,
 `:jaccard`, or `:bray_curtis`.
 """
-function baselga_multisite(comm::AbstractMatrix{<:Real}; family::Symbol=:sorensen)
+function baselga_multisite(comm::AbstractMatrix{<:Real}; family::Symbol = :sorensen)
     family in (:sorensen, :jaccard, :bray_curtis) ||
         throw(ArgumentError("family must be :sorensen, :jaccard, or :bray_curtis; got :$family"))
     M = _check_abundance_matrix(comm, :comm)
     N, S = size(M)
     N >= 2 ||
-        throw(CommunityDomainError(:comm, N,
-                                   "multi-site beta diversity requires >= 2 sites"))
+        throw(
+        CommunityDomainError(
+            :comm, N,
+            "multi-site beta diversity requires >= 2 sites"
+        )
+    )
     if family === :sorensen || family === :jaccard
         P = M .> 0.0
         sum_si = 0

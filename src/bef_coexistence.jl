@@ -63,32 +63,54 @@ where ``M_i > 0`` are monoculture yields, ``Y_{Oi} \\ge 0`` are observed species
 mixture, ``RY_{Ei}`` are initial planted proportions (default uniform ``1 / N``), and
 ``\\Delta RY_i = Y_{Oi} / M_i - RY_{Ei}``.
 """
-function loreau_hector_partition(monoculture_yields::AbstractVector{<:Real},
-                                 mixture_yields::AbstractVector{<:Real};
-                                 planted_proportions::Union{Nothing,AbstractVector{<:Real}}=nothing)
+function loreau_hector_partition(
+        monoculture_yields::AbstractVector{<:Real},
+        mixture_yields::AbstractVector{<:Real};
+        planted_proportions::Union{Nothing, AbstractVector{<:Real}} = nothing
+    )
     M = _check_nonneg_vector(monoculture_yields, :monoculture_yields)
     Y = _check_nonneg_vector(mixture_yields, :mixture_yields)
     N = length(M)
     length(Y) == N ||
-        throw(CommunityDomainError(:mixture_yields, length(Y),
-                                   "mixture_yields length must equal monoculture_yields length ($N)"))
+        throw(
+        CommunityDomainError(
+            :mixture_yields, length(Y),
+            "mixture_yields length must equal monoculture_yields length ($N)"
+        )
+    )
     N >= 2 ||
-        throw(CommunityDomainError(:monoculture_yields, N,
-                                   "Loreau-Hector partitioning requires at least 2 species"))
+        throw(
+        CommunityDomainError(
+            :monoculture_yields, N,
+            "Loreau-Hector partitioning requires at least 2 species"
+        )
+    )
     all(>(0.0), M) ||
-        throw(CommunityDomainError(:monoculture_yields, minimum(M),
-                                   "all monoculture yields must be strictly positive"))
+        throw(
+        CommunityDomainError(
+            :monoculture_yields, minimum(M),
+            "all monoculture yields must be strictly positive"
+        )
+    )
     ry_e = if planted_proportions === nothing
         fill(1.0 / N, N)
     else
         length(planted_proportions) == N ||
-            throw(CommunityDomainError(:planted_proportions, length(planted_proportions),
-                                       "planted_proportions length must equal $N"))
+            throw(
+            CommunityDomainError(
+                :planted_proportions, length(planted_proportions),
+                "planted_proportions length must equal $N"
+            )
+        )
         pv = _check_nonneg_vector(planted_proportions, :planted_proportions)
         s = sum(pv)
         s > 0.0 ||
-            throw(CommunityDomainError(:planted_proportions, s,
-                                       "planted_proportions must have positive sum"))
+            throw(
+            CommunityDomainError(
+                :planted_proportions, s,
+                "planted_proportions must have positive sum"
+            )
+        )
         pv ./ s
     end
     ry_o = Y ./ M
@@ -107,8 +129,10 @@ function loreau_hector_partition(monoculture_yields::AbstractVector{<:Real},
     ryt = sum(ry_o)
     m_max = maximum(M)
     d_max = (y_o - m_max) / m_max
-    return LoreauHectorResult(net, ce, se, y_o, y_e, ryt, d_max, delta_ry, ry_o, ry_e, M,
-                              Y, N)
+    return LoreauHectorResult(
+        net, ce, se, y_o, y_e, ryt, d_max, delta_ry, ry_o, ry_e, M,
+        Y, N
+    )
 end
 
 # ==============================================================================
@@ -143,21 +167,33 @@ struct ChessonCoexistenceResult
     fitness_ratio::Float64
     invasion_rate_1::Float64
     invasion_rate_2::Float64
-    resident_equilibria::Tuple{Float64,Float64}
+    resident_equilibria::Tuple{Float64, Float64}
     outcome::Symbol
 end
 
 function _validate_mct_alpha(alpha::AbstractMatrix{<:Real})
     size(alpha) == (2, 2) ||
-        throw(CommunityDomainError(:alpha, size(alpha),
-                                   "competition matrix alpha must be 2 x 2"))
+        throw(
+        CommunityDomainError(
+            :alpha, size(alpha),
+            "competition matrix alpha must be 2 x 2"
+        )
+    )
     A = _check_finite_matrix(alpha, :alpha)
     (A[1, 1] > 0.0 && A[2, 2] > 0.0) ||
-        throw(CommunityDomainError(:alpha, (A[1, 1], A[2, 2]),
-                                   "intraspecific competition coefficients alpha[1,1], alpha[2,2] must be > 0"))
+        throw(
+        CommunityDomainError(
+            :alpha, (A[1, 1], A[2, 2]),
+            "intraspecific competition coefficients alpha[1,1], alpha[2,2] must be > 0"
+        )
+    )
     (A[1, 2] >= 0.0 && A[2, 1] >= 0.0) ||
-        throw(CommunityDomainError(:alpha, (A[1, 2], A[2, 1]),
-                                   "interspecific competition coefficients alpha[1,2], alpha[2,1] must be >= 0"))
+        throw(
+        CommunityDomainError(
+            :alpha, (A[1, 2], A[2, 1]),
+            "interspecific competition coefficients alpha[1,2], alpha[2,1] must be >= 0"
+        )
+    )
     return A
 end
 
@@ -177,45 +213,75 @@ for a two-species competitive system under either:
   ``\\dot{N}_i / N_i = r_i - \\alpha_{ii} N_i - \\alpha_{ij} N_j``): `growth_rates` holds
   intrinsic growth rates ``(r_1, r_2) > 0``.
 """
-function invasion_growth_rate_mct(growth_rates, alpha::AbstractMatrix{<:Real};
-                                  model::Symbol=:beverton_holt,
-                                  germination=(1.0, 1.0), seed_survival=(0.0, 0.0))
+function invasion_growth_rate_mct(
+        growth_rates, alpha::AbstractMatrix{<:Real};
+        model::Symbol = :beverton_holt,
+        germination = (1.0, 1.0), seed_survival = (0.0, 0.0)
+    )
     model in (:beverton_holt, :lotka_volterra) ||
         throw(ArgumentError("model must be :beverton_holt or :lotka_volterra; got :$model"))
     length(growth_rates) == 2 ||
-        throw(CommunityDomainError(:growth_rates, growth_rates,
-                                   "growth_rates must have length 2"))
+        throw(
+        CommunityDomainError(
+            :growth_rates, growth_rates,
+            "growth_rates must have length 2"
+        )
+    )
     A = _validate_mct_alpha(alpha)
     g1, g2 = Float64(growth_rates[1]), Float64(growth_rates[2])
     (isfinite(g1) && isfinite(g2)) ||
-        throw(CommunityDomainError(:growth_rates, growth_rates,
-                                   "growth_rates must be finite"))
+        throw(
+        CommunityDomainError(
+            :growth_rates, growth_rates,
+            "growth_rates must be finite"
+        )
+    )
     if model === :beverton_holt
         germ1, germ2 = Float64(germination[1]), Float64(germination[2])
         s1, s2 = Float64(seed_survival[1]), Float64(seed_survival[2])
         (0.0 < germ1 <= 1.0 && 0.0 < germ2 <= 1.0) ||
-            throw(CommunityDomainError(:germination, germination,
-                                       "germination fractions must lie in (0, 1]"))
+            throw(
+            CommunityDomainError(
+                :germination, germination,
+                "germination fractions must lie in (0, 1]"
+            )
+        )
         (0.0 <= s1 < 1.0 && 0.0 <= s2 < 1.0) ||
-            throw(CommunityDomainError(:seed_survival, seed_survival,
-                                       "seed_survival probabilities must lie in [0, 1)"))
+            throw(
+            CommunityDomainError(
+                :seed_survival, seed_survival,
+                "seed_survival probabilities must lie in [0, 1)"
+            )
+        )
         eta1 = (g1 * germ1) / (1.0 - (1.0 - germ1) * s1)
         eta2 = (g2 * germ2) / (1.0 - (1.0 - germ2) * s2)
         (eta1 > 1.0 && eta2 > 1.0) ||
-            throw(CommunityDomainError(:growth_rates, (eta1, eta2),
-                                       "both species must have finite monoculture equilibrium (eta_i > 1)"))
-        r12 = log((1.0 - germ1) * s1 +
-                  (germ1 * g1) / (1.0 + (A[1, 2] / A[2, 2]) * (eta2 - 1.0)))
-        r21 = log((1.0 - germ2) * s2 +
-                  (germ2 * g2) / (1.0 + (A[2, 1] / A[1, 1]) * (eta1 - 1.0)))
-        return (; r_1_invades_2=r12, r_2_invades_1=r21)
+            throw(
+            CommunityDomainError(
+                :growth_rates, (eta1, eta2),
+                "both species must have finite monoculture equilibrium (eta_i > 1)"
+            )
+        )
+        r12 = log(
+            (1.0 - germ1) * s1 +
+                (germ1 * g1) / (1.0 + (A[1, 2] / A[2, 2]) * (eta2 - 1.0))
+        )
+        r21 = log(
+            (1.0 - germ2) * s2 +
+                (germ2 * g2) / (1.0 + (A[2, 1] / A[1, 1]) * (eta1 - 1.0))
+        )
+        return (; r_1_invades_2 = r12, r_2_invades_1 = r21)
     else
         (g1 > 0.0 && g2 > 0.0) ||
-            throw(CommunityDomainError(:growth_rates, (g1, g2),
-                                       "Lotka-Volterra intrinsic growth rates must be > 0"))
+            throw(
+            CommunityDomainError(
+                :growth_rates, (g1, g2),
+                "Lotka-Volterra intrinsic growth rates must be > 0"
+            )
+        )
         r12 = g1 - A[1, 2] * (g2 / A[2, 2])
         r21 = g2 - A[2, 1] * (g1 / A[1, 1])
-        return (; r_1_invades_2=r12, r_2_invades_1=r21)
+        return (; r_1_invades_2 = r12, r_2_invades_1 = r21)
     end
 end
 
@@ -236,18 +302,24 @@ growth rates, resident equilibria, and dynamical outcome classification:
 - `:species2_wins`: species 2 invades and excludes species 1.
 - `:neutral`: both invasion growth rates vanish.
 """
-function chesson_coexistence(growth_rates, alpha::AbstractMatrix{<:Real};
-                             model::Symbol=:beverton_holt,
-                             germination=(1.0, 1.0), seed_survival=(0.0, 0.0))
-    inv_rates = invasion_growth_rate_mct(growth_rates, alpha; model, germination,
-                                         seed_survival)
+function chesson_coexistence(
+        growth_rates, alpha::AbstractMatrix{<:Real};
+        model::Symbol = :beverton_holt,
+        germination = (1.0, 1.0), seed_survival = (0.0, 0.0)
+    )
+    inv_rates = invasion_growth_rate_mct(
+        growth_rates, alpha; model, germination,
+        seed_survival
+    )
     A = _validate_mct_alpha(alpha)
     rho = sqrt((A[1, 2] * A[2, 1]) / (A[1, 1] * A[2, 2]))
     niche_diff = 1.0 - rho
     comp_factor = (A[1, 2] > 0.0 && A[2, 1] > 0.0) ?
-                  sqrt((A[1, 1] * A[1, 2]) / (A[2, 2] * A[2, 1])) :
-                  (A[1, 2] == 0.0 && A[2, 1] == 0.0 ? 1.0 :
-                   (A[1, 2] == 0.0 ? 0.0 : Inf))
+        sqrt((A[1, 1] * A[1, 2]) / (A[2, 2] * A[2, 1])) :
+        (
+            A[1, 2] == 0.0 && A[2, 1] == 0.0 ? 1.0 :
+            (A[1, 2] == 0.0 ? 0.0 : Inf)
+        )
     g1, g2 = Float64(growth_rates[1]), Float64(growth_rates[2])
     if model === :beverton_holt
         germ1, germ2 = Float64(germination[1]), Float64(germination[2])
@@ -264,7 +336,7 @@ function chesson_coexistence(growth_rates, alpha::AbstractMatrix{<:Real};
     end
     r12 = inv_rates.r_1_invades_2
     r21 = inv_rates.r_2_invades_1
-    tol = 1e-12
+    tol = 1.0e-12
     outcome = if r12 > tol && r21 > tol
         :coexistence
     elseif r12 < -tol && r21 < -tol
@@ -276,6 +348,8 @@ function chesson_coexistence(growth_rates, alpha::AbstractMatrix{<:Real};
     else
         :neutral
     end
-    return ChessonCoexistenceResult(model, rho, niche_diff, fit_ratio, r12, r21,
-                                    (eq1, eq2), outcome)
+    return ChessonCoexistenceResult(
+        model, rho, niche_diff, fit_ratio, r12, r21,
+        (eq1, eq2), outcome
+    )
 end

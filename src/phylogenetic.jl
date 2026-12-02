@@ -138,8 +138,12 @@ function _parse_subtree!(b::_NewickBuilder, s::String, pos::Base.RefValue{Int}, 
                 pos[] = nextind(s, pos[])
                 break
             else
-                throw(PhylogenyError(:parse_newick,
-                                     "expected ',' or ')' at byte $(pos[]), got $(repr(s[pos[]]))"))
+                throw(
+                    PhylogenyError(
+                        :parse_newick,
+                        "expected ',' or ')' at byte $(pos[]), got $(repr(s[pos[]]))"
+                    )
+                )
             end
         end
         b.node_names[node] = _read_label!(s, pos)
@@ -183,8 +187,10 @@ function parse_newick(newick::AbstractString)
     tips = Symbol[Symbol(b.node_names[i]) for i in tip_idx]
     length(unique(tips)) == length(tips) ||
         throw(PhylogenyError(:parse_newick, "tree contains duplicate tip labels"))
-    return PhyloTree(b.parent, b.children, b.edge_length, b.node_names, b.is_tip, tip_idx,
-                     tips, root)
+    return PhyloTree(
+        b.parent, b.children, b.edge_length, b.node_names, b.is_tip, tip_idx,
+        tips, root
+    )
 end
 
 """
@@ -269,24 +275,38 @@ function cophenetic_matrix(tree::PhyloTree)
 end
 
 # Align community column indices to tree tip order (or distance matrix order).
-function _align_species_to_labels(n_cols::Int, species, target_labels::Vector{Symbol},
-                                  op::Symbol)
+function _align_species_to_labels(
+        n_cols::Int, species, target_labels::Vector{Symbol},
+        op::Symbol
+    )
     if species === nothing
         n_cols == length(target_labels) ||
-            throw(PhylogenyError(op,
-                                 "community has $n_cols species but target has $(length(target_labels)) taxa; pass `species` to match by name"))
+            throw(
+            PhylogenyError(
+                op,
+                "community has $n_cols species but target has $(length(target_labels)) taxa; pass `species` to match by name"
+            )
+        )
         return collect(1:n_cols)
     end
     length(species) == n_cols ||
-        throw(PhylogenyError(op,
-                             "species label count ($(length(species))) must match community columns ($n_cols)"))
-    lookup = Dict{Symbol,Int}(lbl => i for (i, lbl) in enumerate(target_labels))
+        throw(
+        PhylogenyError(
+            op,
+            "species label count ($(length(species))) must match community columns ($n_cols)"
+        )
+    )
+    lookup = Dict{Symbol, Int}(lbl => i for (i, lbl) in enumerate(target_labels))
     perm = Vector{Int}(undef, n_cols)
     for (j, sp) in enumerate(species)
         sym = Symbol(sp)
         haskey(lookup, sym) ||
-            throw(PhylogenyError(op,
-                                 "species :$sym not found in phylogeny/distance labels"))
+            throw(
+            PhylogenyError(
+                op,
+                "species :$sym not found in phylogeny/distance labels"
+            )
+        )
         perm[j] = lookup[sym]
     end
     return perm
@@ -296,8 +316,10 @@ end
 # 2. Faith's PD, MPD, MNTD
 # ==============================================================================
 
-function _faith_pd_single(abund::AbstractVector{Float64}, tree::PhyloTree,
-                          col_to_tip::Vector{Int}, include_root::Bool)
+function _faith_pd_single(
+        abund::AbstractVector{Float64}, tree::PhyloTree,
+        col_to_tip::Vector{Int}, include_root::Bool
+    )
     present_tips = Int[]
     for j in eachindex(abund)
         abund[j] > 0.0 && push!(present_tips, tree.tip_indices[col_to_tip[j]])
@@ -347,19 +369,25 @@ taxa), matching `picante::pd`.
 - `include_root = false`: sums only branches within the minimum spanning subtree rooted at
   the MRCA of present taxa (returns `0.0` when fewer than 2 species are present).
 """
-function faith_pd(abundances::AbstractVector{<:Real}, tree::PhyloTree; species=nothing,
-                  include_root::Bool=true)
+function faith_pd(
+        abundances::AbstractVector{<:Real}, tree::PhyloTree; species = nothing,
+        include_root::Bool = true
+    )
     x = _check_nonneg_vector(abundances, :abundances)
     c2t = _align_species_to_labels(length(x), species, tree.tips, :faith_pd)
     return _faith_pd_single(x, tree, c2t, include_root)
 end
 
-function faith_pd(comm::AbstractMatrix{<:Real}, tree::PhyloTree; species=nothing,
-                  include_root::Bool=true)
+function faith_pd(
+        comm::AbstractMatrix{<:Real}, tree::PhyloTree; species = nothing,
+        include_root::Bool = true
+    )
     M = _check_abundance_matrix(comm, :comm)
     c2t = _align_species_to_labels(size(M, 2), species, tree.tips, :faith_pd)
-    return Float64[_faith_pd_single(vec(M[i, :]), tree, c2t, include_root)
-                   for i in axes(M, 1)]
+    return Float64[
+        _faith_pd_single(vec(M[i, :]), tree, c2t, include_root)
+            for i in axes(M, 1)
+    ]
 end
 
 function _resolve_phylo_dist(D_or_tree, n_cols::Int, species, op::Symbol)
@@ -373,16 +401,22 @@ function _resolve_phylo_dist(D_or_tree, n_cols::Int, species, op::Symbol)
     elseif D_or_tree isa AbstractMatrix{<:Real}
         Dm = _check_dissimilarity_matrix(D_or_tree, :D)
         size(Dm, 1) == n_cols ||
-            throw(PhylogenyError(op,
-                                 "distance matrix size $(size(Dm)) must match $n_cols species"))
+            throw(
+            PhylogenyError(
+                op,
+                "distance matrix size $(size(Dm)) must match $n_cols species"
+            )
+        )
         return Dm
     else
         throw(ArgumentError("expected PhyloTree, DissimilarityMatrix, or square Matrix"))
     end
 end
 
-function _mpd_single(x::AbstractVector{Float64}, D::Matrix{Float64},
-                     abundance_weighted::Bool)
+function _mpd_single(
+        x::AbstractVector{Float64}, D::Matrix{Float64},
+        abundance_weighted::Bool
+    )
     present = findall(>(0.0), x)
     k = length(present)
     k <= 1 && return (abundance_weighted && k == 1 ? 0.0 : NaN)
@@ -415,22 +449,28 @@ Compute Mean Pairwise Phylogenetic Distance (MPD, Webb et al. 2002), matching
 - `abundance_weighted = true`: abundance-weighted sum ``\\sum_{i,j} p_i p_j d_{ij}``
   (including diagonal ``d_{ii} = 0``, matching `picante::mpd(..., abundance.weighted = TRUE)`).
 """
-function mean_pairwise_distance(abundances::AbstractVector{<:Real}, D_or_tree;
-                                species=nothing, abundance_weighted::Bool=false)
+function mean_pairwise_distance(
+        abundances::AbstractVector{<:Real}, D_or_tree;
+        species = nothing, abundance_weighted::Bool = false
+    )
     x = _check_nonneg_vector(abundances, :abundances)
     D = _resolve_phylo_dist(D_or_tree, length(x), species, :mean_pairwise_distance)
     return _mpd_single(x, D, abundance_weighted)
 end
 
-function mean_pairwise_distance(comm::AbstractMatrix{<:Real}, D_or_tree; species=nothing,
-                                abundance_weighted::Bool=false)
+function mean_pairwise_distance(
+        comm::AbstractMatrix{<:Real}, D_or_tree; species = nothing,
+        abundance_weighted::Bool = false
+    )
     M = _check_abundance_matrix(comm, :comm)
     D = _resolve_phylo_dist(D_or_tree, size(M, 2), species, :mean_pairwise_distance)
     return Float64[_mpd_single(vec(M[i, :]), D, abundance_weighted) for i in axes(M, 1)]
 end
 
-function _mntd_single(x::AbstractVector{Float64}, D::Matrix{Float64},
-                      abundance_weighted::Bool)
+function _mntd_single(
+        x::AbstractVector{Float64}, D::Matrix{Float64},
+        abundance_weighted::Bool
+    )
     present = findall(>(0.0), x)
     k = length(present)
     k <= 1 && return NaN
@@ -464,15 +504,19 @@ end
 Compute Mean Nearest Taxon Distance (MNTD, Webb et al. 2002), matching `picante::mntd`.
 Returns `NaN` when fewer than 2 species are present.
 """
-function mean_nearest_taxon_distance(abundances::AbstractVector{<:Real}, D_or_tree;
-                                     species=nothing, abundance_weighted::Bool=false)
+function mean_nearest_taxon_distance(
+        abundances::AbstractVector{<:Real}, D_or_tree;
+        species = nothing, abundance_weighted::Bool = false
+    )
     x = _check_nonneg_vector(abundances, :abundances)
     D = _resolve_phylo_dist(D_or_tree, length(x), species, :mean_nearest_taxon_distance)
     return _mntd_single(x, D, abundance_weighted)
 end
 
-function mean_nearest_taxon_distance(comm::AbstractMatrix{<:Real}, D_or_tree;
-                                     species=nothing, abundance_weighted::Bool=false)
+function mean_nearest_taxon_distance(
+        comm::AbstractMatrix{<:Real}, D_or_tree;
+        species = nothing, abundance_weighted::Bool = false
+    )
     M = _check_abundance_matrix(comm, :comm)
     D = _resolve_phylo_dist(D_or_tree, size(M, 2), species, :mean_nearest_taxon_distance)
     return Float64[_mntd_single(vec(M[i, :]), D, abundance_weighted) for i in axes(M, 1)]
@@ -507,9 +551,11 @@ struct PhylogeneticSESResult
     n_runs::Int
 end
 
-function _ses_phylo(comm::AbstractMatrix{<:Real}, D_or_tree, metric::Symbol,
-                    null_model::Symbol, n_runs::Integer, abundance_weighted::Bool,
-                    seed::Integer, species, labels)
+function _ses_phylo(
+        comm::AbstractMatrix{<:Real}, D_or_tree, metric::Symbol,
+        null_model::Symbol, n_runs::Integer, abundance_weighted::Bool,
+        seed::Integer, species, labels
+    )
     null_model in (:taxa_labels, :richness, :frequency) ||
         throw(ArgumentError("null_model must be :taxa_labels, :richness, or :frequency; got :$null_model"))
     nr = Int(n_runs)
@@ -561,17 +607,19 @@ function _ses_phylo(comm::AbstractMatrix{<:Real}, D_or_tree, metric::Symbol,
         valid = filter(!isnan, view(null_vals, :, i))
         isempty(valid) && continue
         mu = mean(valid)
-        sd = length(valid) > 1 ? std(valid; corrected=true) : 0.0
+        sd = length(valid) > 1 ? std(valid; corrected = true) : 0.0
         nmean[i] = mu
         nsd[i] = sd
         z[i] = sd > 0.0 ? (obs[i] - mu) / sd : NaN
         idx_val[i] = -z[i]
         # Rank-based lower-tail p-value matching picante::ses.mpd
-        n_le = count(<=(obs[i] + 1e-12), valid)
+        n_le = count(<=(obs[i] + 1.0e-12), valid)
         pval[i] = (n_le + 1.0) / (length(valid) + 1.0)
     end
-    return PhylogeneticSESResult(metric, null_model, lbls, rich, obs, nmean, nsd, z,
-                                 idx_val, pval, nr)
+    return PhylogeneticSESResult(
+        metric, null_model, lbls, rich, obs, nmean, nsd, z,
+        idx_val, pval, nr
+    )
 end
 
 """
@@ -583,11 +631,15 @@ Compute the Standardised Effect Size of Mean Pairwise Distance (SES-MPD, and Net
 Relatedness Index ``\\mathrm{NRI} = -z_{\\mathrm{MPD}}``) under null model `:taxa_labels`,
 `:richness`, or `:frequency` using seeded `Random.Xoshiro(seed)`.
 """
-function ses_mpd(comm::AbstractMatrix{<:Real}, D_or_tree; null_model::Symbol=:taxa_labels,
-                 n_runs::Integer=999, abundance_weighted::Bool=false, seed::Integer=1,
-                 species=nothing, labels=nothing)
-    return _ses_phylo(comm, D_or_tree, :mpd, null_model, n_runs, abundance_weighted, seed,
-                      species, labels)
+function ses_mpd(
+        comm::AbstractMatrix{<:Real}, D_or_tree; null_model::Symbol = :taxa_labels,
+        n_runs::Integer = 999, abundance_weighted::Bool = false, seed::Integer = 1,
+        species = nothing, labels = nothing
+    )
+    return _ses_phylo(
+        comm, D_or_tree, :mpd, null_model, n_runs, abundance_weighted, seed,
+        species, labels
+    )
 end
 
 """
@@ -599,19 +651,25 @@ Compute the Standardised Effect Size of Mean Nearest Taxon Distance (SES-MNTD, a
 Taxon Index ``\\mathrm{NTI} = -z_{\\mathrm{MNTD}}``) under null model `:taxa_labels`,
 `:richness`, or `:frequency` using seeded `Random.Xoshiro(seed)`.
 """
-function ses_mntd(comm::AbstractMatrix{<:Real}, D_or_tree; null_model::Symbol=:taxa_labels,
-                  n_runs::Integer=999, abundance_weighted::Bool=false, seed::Integer=1,
-                  species=nothing, labels=nothing)
-    return _ses_phylo(comm, D_or_tree, :mntd, null_model, n_runs, abundance_weighted, seed,
-                      species, labels)
+function ses_mntd(
+        comm::AbstractMatrix{<:Real}, D_or_tree; null_model::Symbol = :taxa_labels,
+        n_runs::Integer = 999, abundance_weighted::Bool = false, seed::Integer = 1,
+        species = nothing, labels = nothing
+    )
+    return _ses_phylo(
+        comm, D_or_tree, :mntd, null_model, n_runs, abundance_weighted, seed,
+        species, labels
+    )
 end
 
 # ==============================================================================
 # 4. Chao et al. (2010) Phylogenetic Hill Numbers (^q PD)
 # ==============================================================================
 
-function _phylo_hill_single(x::AbstractVector{Float64}, tree::PhyloTree,
-                            col_to_tip::Vector{Int}, q::Float64, scale::Symbol)
+function _phylo_hill_single(
+        x::AbstractVector{Float64}, tree::PhyloTree,
+        col_to_tip::Vector{Int}, q::Float64, scale::Symbol
+    )
     tot = sum(x)
     tot == 0.0 && return 0.0
     n_nodes = length(tree.parent)
@@ -642,7 +700,7 @@ function _phylo_hill_single(x::AbstractVector{Float64}, tree::PhyloTree,
             branch_ab[u] > 0.0 && (s += tree.edge_length[u])
         end
         s / t_bar
-    elseif abs(q - 1.0) < 1e-10
+    elseif abs(q - 1.0) < 1.0e-10
         h = 0.0
         @inbounds for u in 1:n_nodes
             u == tree.root && continue
@@ -690,8 +748,10 @@ number of order `q ≥ 0`:
 - `scale = :effective_lineages`: effective number of equally abundant, completely distinct
   lineages ``{}^q \\bar{D}(\\bar{T}) = {}^q \\mathrm{PD}(\\bar{T}) / \\bar{T}``.
 """
-function phylogenetic_hill_number(abundances::AbstractVector{<:Real}, tree::PhyloTree,
-                                  q::Real=1.0; species=nothing, scale::Symbol=:pd)
+function phylogenetic_hill_number(
+        abundances::AbstractVector{<:Real}, tree::PhyloTree,
+        q::Real = 1.0; species = nothing, scale::Symbol = :pd
+    )
     scale in (:pd, :effective_lineages) ||
         throw(ArgumentError("scale must be :pd or :effective_lineages; got :$scale"))
     x = _check_nonneg_vector(abundances, :abundances)
@@ -700,14 +760,20 @@ function phylogenetic_hill_number(abundances::AbstractVector{<:Real}, tree::Phyl
     return _phylo_hill_single(x, tree, c2t, qf, scale)
 end
 
-function phylogenetic_hill_number(comm::AbstractMatrix{<:Real}, tree::PhyloTree,
-                                  q::Real=1.0; species=nothing, scale::Symbol=:pd)
+function phylogenetic_hill_number(
+        comm::AbstractMatrix{<:Real}, tree::PhyloTree,
+        q::Real = 1.0; species = nothing, scale::Symbol = :pd
+    )
     scale in (:pd, :effective_lineages) ||
         throw(ArgumentError("scale must be :pd or :effective_lineages; got :$scale"))
     M = _check_abundance_matrix(comm, :comm)
     qf = _check_order_q(q)
-    c2t = _align_species_to_labels(size(M, 2), species, tree.tips,
-                                   :phylogenetic_hill_number)
-    return Float64[_phylo_hill_single(vec(M[i, :]), tree, c2t, qf, scale)
-                   for i in axes(M, 1)]
+    c2t = _align_species_to_labels(
+        size(M, 2), species, tree.tips,
+        :phylogenetic_hill_number
+    )
+    return Float64[
+        _phylo_hill_single(vec(M[i, :]), tree, c2t, qf, scale)
+            for i in axes(M, 1)
+    ]
 end

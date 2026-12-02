@@ -18,20 +18,26 @@ struct LivingPlanetIndexResult
     index::Vector{Float64}
     mean_log10_change::Vector{Float64}
     n_populations::Vector{Int}
-    lower::Union{Nothing,Vector{Float64}}
-    upper::Union{Nothing,Vector{Float64}}
+    lower::Union{Nothing, Vector{Float64}}
+    upper::Union{Nothing, Vector{Float64}}
     weighted::Bool
     n_boot::Int
     conf::Float64
-    boot_draws::Union{Nothing,Matrix{Float64}} # n_boot x n_years
+    boot_draws::Union{Nothing, Matrix{Float64}} # n_boot x n_years
 end
 
-function _prepare_lpi_series(series::AbstractMatrix, interpolate::Bool,
-                             zero_offset::Float64)
+function _prepare_lpi_series(
+        series::AbstractMatrix, interpolate::Bool,
+        zero_offset::Float64
+    )
     n_pop, n_yr = size(series)
     (n_pop >= 1 && n_yr >= 2) ||
-        throw(CommunityDomainError(:series, size(series),
-                                   "series must have >= 1 population and >= 2 years"))
+        throw(
+        CommunityDomainError(
+            :series, size(series),
+            "series must have >= 1 population and >= 2 years"
+        )
+    )
     M = fill(NaN, n_pop, n_yr)
     for i in 1:n_pop
         pos_vals = Float64[]
@@ -43,8 +49,12 @@ function _prepare_lpi_series(series::AbstractMatrix, interpolate::Bool,
             else
                 fv = Float64(v)
                 (isfinite(fv) && fv >= 0.0) ||
-                    throw(CommunityDomainError(:series, v,
-                                               "population counts must be finite and >= 0 (or missing/NaN)"))
+                    throw(
+                    CommunityDomainError(
+                        :series, v,
+                        "population counts must be finite and >= 0 (or missing/NaN)"
+                    )
+                )
                 M[i, t] = fv
                 if fv > 0.0
                     push!(pos_vals, fv)
@@ -88,15 +98,17 @@ function _prepare_lpi_series(series::AbstractMatrix, interpolate::Bool,
     return D
 end
 
-function _compute_lpi_from_d(D::Matrix{Float64}, row_idx::Vector{Int},
-                             groups::Union{Nothing,Vector{Symbol}},
-                             gweights::Union{Nothing,Dict{Symbol,Float64}})
+function _compute_lpi_from_d(
+        D::Matrix{Float64}, row_idx::Vector{Int},
+        groups::Union{Nothing, Vector{Symbol}},
+        gweights::Union{Nothing, Dict{Symbol, Float64}}
+    )
     n_steps = size(D, 2)
     n_yr = n_steps + 1
     dbar = zeros(Float64, n_yr)
     npop = zeros(Int, n_yr)
     idx = ones(Float64, n_yr)
-    if groups === nothing
+    if groups === nothing || gweights === nothing
         for s in 1:n_steps
             acc = 0.0
             cnt = 0
@@ -164,12 +176,14 @@ d_{i, t} = \\log_{10}\\!\\left(\\frac{N_{i, t}}{N_{i, t-1}}\\right).
 - When `n_boot > 0`, computes percentile bootstrap confidence intervals (resampling
   populations within groups when weighted) using seeded `Random.Xoshiro(seed)`.
 """
-function living_planet_index(series::AbstractMatrix;
-                             years::Union{Nothing,AbstractVector{<:Integer}}=nothing,
-                             groups::Union{Nothing,AbstractVector}=nothing,
-                             group_weights=nothing, interpolate::Bool=true,
-                             zero_offset::Real=0.01, n_boot::Integer=0, seed::Integer=1,
-                             conf::Real=0.95)
+function living_planet_index(
+        series::AbstractMatrix;
+        years::Union{Nothing, AbstractVector{<:Integer}} = nothing,
+        groups::Union{Nothing, AbstractVector} = nothing,
+        group_weights = nothing, interpolate::Bool = true,
+        zero_offset::Real = 0.01, n_boot::Integer = 0, seed::Integer = 1,
+        conf::Real = 0.95
+    )
     n_pop, n_yr = size(series)
     yrs = if years === nothing
         collect(1:n_yr)
@@ -196,23 +210,27 @@ function living_planet_index(series::AbstractMatrix;
         gvec = Symbol[Symbol(g) for g in groups]
         uniq = unique(gvec)
         if group_weights === nothing
-            gdict = Dict{Symbol,Float64}(g => 1.0 / length(uniq) for g in uniq)
+            gdict = Dict{Symbol, Float64}(g => 1.0 / length(uniq) for g in uniq)
         else
-            gdict = Dict{Symbol,Float64}()
+            gdict = Dict{Symbol, Float64}()
             for g in uniq
                 val = if group_weights isa AbstractDict
                     haskey(group_weights, g) ? Float64(group_weights[g]) :
-                    haskey(group_weights, String(g)) ? Float64(group_weights[String(g)]) :
-                    throw(ArgumentError("missing weight for group :$g"))
+                        haskey(group_weights, String(g)) ? Float64(group_weights[String(g)]) :
+                        throw(ArgumentError("missing weight for group :$g"))
                 elseif group_weights isa NamedTuple
                     hasproperty(group_weights, g) ? Float64(getproperty(group_weights, g)) :
-                    throw(ArgumentError("missing weight for group :$g"))
+                        throw(ArgumentError("missing weight for group :$g"))
                 else
                     throw(ArgumentError("group_weights must be a Dict or NamedTuple"))
                 end
                 (isfinite(val) && val > 0.0) ||
-                    throw(CommunityDomainError(:group_weights, val,
-                                               "group weights must be finite and > 0"))
+                    throw(
+                    CommunityDomainError(
+                        :group_weights, val,
+                        "group weights must be finite and > 0"
+                    )
+                )
                 gdict[g] = val
             end
             s_w = sum(values(gdict))
@@ -227,8 +245,10 @@ function living_planet_index(series::AbstractMatrix;
     all_rows = collect(1:n_pop)
     idx, dbar, npop = _compute_lpi_from_d(D, all_rows, gvec, gdict)
     if nb == 0
-        return LivingPlanetIndexResult(yrs, idx, dbar, npop, nothing, nothing, weighted, 0,
-                                       cf, nothing)
+        return LivingPlanetIndexResult(
+            yrs, idx, dbar, npop, nothing, nothing, weighted, 0,
+            cf, nothing
+        )
     end
     rng = Xoshiro(Int(seed))
     draws = Matrix{Float64}(undef, nb, n_yr)
@@ -243,7 +263,7 @@ function living_planet_index(series::AbstractMatrix;
         end
     else
         # Stratified bootstrap within each group
-        group_indices = Dict{Symbol,Vector{Int}}()
+        group_indices = Dict{Symbol, Vector{Int}}()
         for (i, g) in enumerate(gvec)
             push!(get!(group_indices, g, Int[]), i)
         end
@@ -293,7 +313,7 @@ struct IUCNAssessment
     details::NamedTuple
 end
 
-const _IUCN_RANK = Dict{Symbol,Int}(:LC => 0, :NT => 1, :VU => 2, :EN => 3, :CR => 4)
+const _IUCN_RANK = Dict{Symbol, Int}(:LC => 0, :NT => 1, :VU => 2, :EN => 3, :CR => 4)
 
 """
     iucn_criterion_a(decline_pct::Real; subcriterion=:A2, reversible_and_ceased=false,
@@ -309,19 +329,29 @@ Evaluate IUCN Red List Criterion A (v3.1) population-reduction thresholds over 1
 
 The two-argument form computes `decline_pct = 100 * (n_start - n_end) / n_start`.
 """
-function iucn_criterion_a(decline_pct::Real; subcriterion::Symbol=:A2,
-                          reversible_and_ceased::Bool=false,
-                          near_threatened_margin::Real=0.0)
+function iucn_criterion_a(
+        decline_pct::Real; subcriterion::Symbol = :A2,
+        reversible_and_ceased::Bool = false,
+        near_threatened_margin::Real = 0.0
+    )
     subcriterion in (:A1, :A2, :A3, :A4) ||
         throw(ArgumentError("subcriterion must be :A1, :A2, :A3, or :A4; got :$subcriterion"))
     d = Float64(decline_pct)
     (isfinite(d) && d <= 100.0) ||
-        throw(CommunityDomainError(:decline_pct, decline_pct,
-                                   "decline_pct must be finite and <= 100"))
+        throw(
+        CommunityDomainError(
+            :decline_pct, decline_pct,
+            "decline_pct must be finite and <= 100"
+        )
+    )
     margin = Float64(near_threatened_margin)
     (isfinite(margin) && margin >= 0.0) ||
-        throw(CommunityDomainError(:near_threatened_margin, near_threatened_margin,
-                                   "near_threatened_margin must be >= 0"))
+        throw(
+        CommunityDomainError(
+            :near_threatened_margin, near_threatened_margin,
+            "near_threatened_margin must be >= 0"
+        )
+    )
     use_a1 = (subcriterion === :A1) || reversible_and_ceased
     cr_t, en_t, vu_t = use_a1 ? (90.0, 70.0, 50.0) : (80.0, 50.0, 30.0)
     code = use_a1 ? "A1" : String(subcriterion)
@@ -336,9 +366,13 @@ function iucn_criterion_a(decline_pct::Real; subcriterion::Symbol=:A2,
     else
         (:LC, "")
     end
-    return IUCNAssessment(cat, :A, cstr,
-                          (; decline_pct=d, subcriterion=Symbol(code),
-                           thresholds=(; CR=cr_t, EN=en_t, VU=vu_t)))
+    return IUCNAssessment(
+        cat, :A, cstr,
+        (;
+            decline_pct = d, subcriterion = Symbol(code),
+            thresholds = (; CR = cr_t, EN = en_t, VU = vu_t),
+        )
+    )
 end
 
 function iucn_criterion_a(n_start::Real, n_end::Real; kwargs...)
@@ -352,18 +386,20 @@ function iucn_criterion_a(n_start::Real, n_end::Real; kwargs...)
     return iucn_criterion_a(decline_pct; kwargs...)
 end
 
-function _eval_iucn_b_single(area_val::Union{Nothing,Float64},
-                             thresholds::Tuple{Float64,Float64,Float64},
-                             severely_fragmented::Bool,
-                             n_locations::Union{Nothing,Int}, continuing_decline::Bool,
-                             extreme_fluctuations::Bool)
+function _eval_iucn_b_single(
+        area_val::Union{Nothing, Float64},
+        thresholds::Tuple{Float64, Float64, Float64},
+        severely_fragmented::Bool,
+        n_locations::Union{Nothing, Int}, continuing_decline::Bool,
+        extreme_fluctuations::Bool
+    )
     area_val === nothing && return :LC, ""
     cats = (:CR, :EN, :VU)
     loc_lim = (1, 5, 10)
     for k in 1:3
         if area_val < thresholds[k]
             sub_a = severely_fragmented ||
-                    (n_locations !== nothing && n_locations <= loc_lim[k])
+                (n_locations !== nothing && n_locations <= loc_lim[k])
             sub_b = continuing_decline
             sub_c = extreme_fluctuations
             n_sub = Int(sub_a) + Int(sub_b) + Int(sub_c)
@@ -393,12 +429,14 @@ Evaluate IUCN Red List Criterion B (v3.1) geographic-range thresholds:
 Applies the IUCN precautionary principle, returning the highest qualifying category across
 B1 and B2.
 """
-function iucn_criterion_b(; eoo_km2::Union{Nothing,Real}=nothing,
-                          aoo_km2::Union{Nothing,Real}=nothing,
-                          severely_fragmented::Bool=false,
-                          n_locations::Union{Nothing,Integer}=nothing,
-                          continuing_decline::Bool=false,
-                          extreme_fluctuations::Bool=false)
+function iucn_criterion_b(;
+        eoo_km2::Union{Nothing, Real} = nothing,
+        aoo_km2::Union{Nothing, Real} = nothing,
+        severely_fragmented::Bool = false,
+        n_locations::Union{Nothing, Integer} = nothing,
+        continuing_decline::Bool = false,
+        extreme_fluctuations::Bool = false
+    )
     (eoo_km2 === nothing && aoo_km2 === nothing) &&
         throw(ArgumentError("at least one of eoo_km2 or aoo_km2 must be provided"))
     eoo = if eoo_km2 === nothing
@@ -406,8 +444,12 @@ function iucn_criterion_b(; eoo_km2::Union{Nothing,Real}=nothing,
     else
         v = Float64(eoo_km2)
         (isfinite(v) && v >= 0.0) ||
-            throw(CommunityDomainError(:eoo_km2, eoo_km2,
-                                       "eoo_km2 must be finite and >= 0"))
+            throw(
+            CommunityDomainError(
+                :eoo_km2, eoo_km2,
+                "eoo_km2 must be finite and >= 0"
+            )
+        )
         v
     end
     aoo = if aoo_km2 === nothing
@@ -415,8 +457,12 @@ function iucn_criterion_b(; eoo_km2::Union{Nothing,Real}=nothing,
     else
         v = Float64(aoo_km2)
         (isfinite(v) && v >= 0.0) ||
-            throw(CommunityDomainError(:aoo_km2, aoo_km2,
-                                       "aoo_km2 must be finite and >= 0"))
+            throw(
+            CommunityDomainError(
+                :aoo_km2, aoo_km2,
+                "aoo_km2 must be finite and >= 0"
+            )
+        )
         v
     end
     nloc = if n_locations === nothing
@@ -424,15 +470,23 @@ function iucn_criterion_b(; eoo_km2::Union{Nothing,Real}=nothing,
     else
         v = Int(n_locations)
         v >= 1 ||
-            throw(CommunityDomainError(:n_locations, n_locations,
-                                       "n_locations must be >= 1"))
+            throw(
+            CommunityDomainError(
+                :n_locations, n_locations,
+                "n_locations must be >= 1"
+            )
+        )
         v
     end
-    cat_b1, tags_b1 = _eval_iucn_b_single(eoo, (100.0, 5000.0, 20000.0),
-                                          severely_fragmented, nloc, continuing_decline,
-                                          extreme_fluctuations)
-    cat_b2, tags_b2 = _eval_iucn_b_single(aoo, (10.0, 500.0, 2000.0), severely_fragmented,
-                                          nloc, continuing_decline, extreme_fluctuations)
+    cat_b1, tags_b1 = _eval_iucn_b_single(
+        eoo, (100.0, 5000.0, 20000.0),
+        severely_fragmented, nloc, continuing_decline,
+        extreme_fluctuations
+    )
+    cat_b2, tags_b2 = _eval_iucn_b_single(
+        aoo, (10.0, 500.0, 2000.0), severely_fragmented,
+        nloc, continuing_decline, extreme_fluctuations
+    )
     r1 = _IUCN_RANK[cat_b1]
     r2 = _IUCN_RANK[cat_b2]
     cat = r1 >= r2 ? cat_b1 : cat_b2
@@ -445,10 +499,14 @@ function iucn_criterion_b(; eoo_km2::Union{Nothing,Real}=nothing,
     else
         "B2" * tags_b2
     end
-    return IUCNAssessment(cat, :B, cstr,
-                          (; eoo_km2=eoo, aoo_km2=aoo, category_b1=cat_b1,
-                           category_b2=cat_b2, severely_fragmented, n_locations=nloc,
-                           continuing_decline, extreme_fluctuations))
+    return IUCNAssessment(
+        cat, :B, cstr,
+        (;
+            eoo_km2 = eoo, aoo_km2 = aoo, category_b1 = cat_b1,
+            category_b2 = cat_b2, severely_fragmented, n_locations = nloc,
+            continuing_decline, extreme_fluctuations,
+        )
+    )
 end
 
 """
@@ -472,14 +530,14 @@ Compute the IUCN Area of Occupancy (AOO) by counting distinct occupied square gr
 of width `cell_size` (default `2.0` km, IUCN v3.1 standard 4 km² cells) covering an
 `n × 2` matrix of planar occurrence coordinates.
 """
-function area_of_occupancy(coords::AbstractMatrix{<:Real}; cell_size::Real=2.0)
+function area_of_occupancy(coords::AbstractMatrix{<:Real}; cell_size::Real = 2.0)
     C = _check_finite_matrix(coords, :coords)
     size(C, 2) == 2 ||
         throw(CommunityDomainError(:coords, size(C), "coords must be an n x 2 matrix"))
     cs = Float64(cell_size)
     (isfinite(cs) && cs > 0.0) ||
         throw(CommunityDomainError(:cell_size, cell_size, "cell_size must be positive"))
-    cells = Set{Tuple{Int,Int}}()
+    cells = Set{Tuple{Int, Int}}()
     @inbounds for i in axes(C, 1)
         push!(cells, (floor(Int, C[i, 1] / cs), floor(Int, C[i, 2] / cs)))
     end
@@ -525,27 +583,41 @@ area ``A_j \\ge 0`` of land-use class ``j``, and `richness_weights[i]` is the re
 species richness ``R_i > 0`` of group ``i``. Set `cap_at_one = true` to cap individual
 ratios ``I_{ij}`` at `1.0`.
 """
-function biodiversity_intactness_index(impact_ratios::AbstractMatrix{<:Real},
-                                       areas::AbstractVector{<:Real},
-                                       richness_weights::AbstractVector{<:Real};
-                                       cap_at_one::Bool=false, group_labels=nothing,
-                                       landuse_labels=nothing)
+function biodiversity_intactness_index(
+        impact_ratios::AbstractMatrix{<:Real},
+        areas::AbstractVector{<:Real},
+        richness_weights::AbstractVector{<:Real};
+        cap_at_one::Bool = false, group_labels = nothing,
+        landuse_labels = nothing
+    )
     I_raw = _check_abundance_matrix(impact_ratios, :impact_ratios)
     G, K = size(I_raw)
     A = _check_nonneg_vector(areas, :areas)
     R = _check_nonneg_vector(richness_weights, :richness_weights)
     length(A) == K ||
-        throw(CommunityDomainError(:areas, length(A),
-                                   "areas length must match land-use column count ($K)"))
+        throw(
+        CommunityDomainError(
+            :areas, length(A),
+            "areas length must match land-use column count ($K)"
+        )
+    )
     length(R) == G ||
-        throw(CommunityDomainError(:richness_weights, length(R),
-                                   "richness_weights length must match group row count ($G)"))
+        throw(
+        CommunityDomainError(
+            :richness_weights, length(R),
+            "richness_weights length must match group row count ($G)"
+        )
+    )
     sum_A = sum(A)
     sum_R = sum(R)
     sum_A > 0.0 || throw(CommunityDomainError(:areas, sum_A, "total area must be > 0"))
     sum_R > 0.0 ||
-        throw(CommunityDomainError(:richness_weights, sum_R,
-                                   "sum of richness_weights must be > 0"))
+        throw(
+        CommunityDomainError(
+            :richness_weights, sum_R,
+            "sum of richness_weights must be > 0"
+        )
+    )
     I_mat = cap_at_one ? min.(I_raw, 1.0) : I_raw
     glbls = _clean_labels(group_labels, G, "group_")
     llbls = _clean_labels(landuse_labels, K, "landuse_")

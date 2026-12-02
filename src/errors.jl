@@ -77,17 +77,21 @@ struct MissingBiodiversityExtensionError <: BiodiversityError
     operation::Symbol
     package::Symbol
     detail::String
-    function MissingBiodiversityExtensionError(operation::Symbol, package::Symbol,
-                                               detail::AbstractString="")
+    function MissingBiodiversityExtensionError(
+            operation::Symbol, package::Symbol,
+            detail::AbstractString = ""
+        )
         msg = isempty(detail) ?
-              "load `$package` (`using $package`) before calling `$operation`" :
-              String(detail)
+            "load `$package` (`using $package`) before calling `$operation`" :
+            String(detail)
         return new(operation, package, msg)
     end
 end
 
 function Base.showerror(io::IO, e::MissingBiodiversityExtensionError)
-    print(io, "MissingBiodiversityExtensionError(", e.operation, " requires ", e.package,
-          "): ", e.detail)
+    print(
+        io, "MissingBiodiversityExtensionError(", e.operation, " requires ", e.package,
+        "): ", e.detail
+    )
     return nothing
 end

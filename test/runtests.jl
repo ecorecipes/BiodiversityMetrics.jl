@@ -1,8 +1,8 @@
 using Test
 using BiodiversityMetrics
 using EcologicalInterfaces: EcologicalInterfaces, AbstractUtility, NoIntervention,
-                            apply_action, draw_weights, no_intervention, outcome,
-                            parameter_draws, simulate, with_parameters
+    apply_action, draw_weights, no_intervention, outcome,
+    parameter_draws, simulate, with_parameters
 using JSON: JSON
 using LinearAlgebra: I
 using Random: Xoshiro
@@ -25,4 +25,5 @@ using Tables: Tables
     include("test_extensions.jl")
     include("test_docstrings.jl")
     include("test_aqua.jl")
+    include("test_jet.jl")
 end

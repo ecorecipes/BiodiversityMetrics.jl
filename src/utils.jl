@@ -7,8 +7,12 @@ function _check_nonneg_vector(v::AbstractVector{<:Real}, name::Symbol)
     @inbounds for i in eachindex(v)
         val = Float64(v[i])
         (isfinite(val) && val >= 0.0) ||
-            throw(CommunityDomainError(name, v[i],
-                                       "$name must contain only finite nonnegative values"))
+            throw(
+            CommunityDomainError(
+                name, v[i],
+                "$name must contain only finite nonnegative values"
+            )
+        )
         out[i] = val
     end
     return out
@@ -21,8 +25,12 @@ function _check_abundance_matrix(M::AbstractMatrix{<:Real}, name::Symbol)
     @inbounds for j in axes(M, 2), i in axes(M, 1)
         val = Float64(M[i, j])
         (isfinite(val) && val >= 0.0) ||
-            throw(CommunityDomainError(name, M[i, j],
-                                       "$name must contain only finite nonnegative abundances"))
+            throw(
+            CommunityDomainError(
+                name, M[i, j],
+                "$name must contain only finite nonnegative abundances"
+            )
+        )
         out[i, j] = val
     end
     return out
@@ -41,28 +49,44 @@ function _check_finite_matrix(M::AbstractMatrix{<:Real}, name::Symbol)
     return out
 end
 
-function _check_dissimilarity_matrix(D::AbstractMatrix{<:Real}, name::Symbol=:D)
+function _check_dissimilarity_matrix(D::AbstractMatrix{<:Real}, name::Symbol = :D)
     n, m = size(D)
     (n >= 1 && n == m) ||
-        throw(CommunityDomainError(name, size(D),
-                                   "$name must be a non-empty square matrix"))
+        throw(
+        CommunityDomainError(
+            name, size(D),
+            "$name must be a non-empty square matrix"
+        )
+    )
     out = Matrix{Float64}(undef, n, n)
     @inbounds for j in 1:n, i in 1:n
         val = Float64(D[i, j])
-        (isfinite(val) && val >= -1e-12) ||
-            throw(CommunityDomainError(name, D[i, j],
-                                       "$name must contain finite nonnegative distances"))
+        (isfinite(val) && val >= -1.0e-12) ||
+            throw(
+            CommunityDomainError(
+                name, D[i, j],
+                "$name must contain finite nonnegative distances"
+            )
+        )
         out[i, j] = max(val, 0.0)
     end
     @inbounds for i in 1:n
-        abs(out[i, i]) <= 1e-10 ||
-            throw(CommunityDomainError(name, out[i, i],
-                                       "diagonal of $name must be zero"))
+        abs(out[i, i]) <= 1.0e-10 ||
+            throw(
+            CommunityDomainError(
+                name, out[i, i],
+                "diagonal of $name must be zero"
+            )
+        )
         out[i, i] = 0.0
         for j in (i + 1):n
-            abs(out[i, j] - out[j, i]) <= 1e-8 ||
-                throw(CommunityDomainError(name, (out[i, j], out[j, i]),
-                                           "$name must be symmetric"))
+            abs(out[i, j] - out[j, i]) <= 1.0e-8 ||
+                throw(
+                CommunityDomainError(
+                    name, (out[i, j], out[j, i]),
+                    "$name must be symmetric"
+                )
+            )
             avg = 0.5 * (out[i, j] + out[j, i])
             out[i, j] = avg
             out[j, i] = avg
@@ -94,7 +118,7 @@ end
 @inline function _logchoose(n::Real, k::Real)
     (k < 0 || k > n) && return -Inf
     return loggamma(Float64(n) + 1.0) - loggamma(Float64(k) + 1.0) -
-           loggamma(Float64(n) - Float64(k) + 1.0)
+        loggamma(Float64(n) - Float64(k) + 1.0)
 end
 
 function _check_integer_counts(v::AbstractVector{<:Real}, name::Symbol)
@@ -102,9 +126,13 @@ function _check_integer_counts(v::AbstractVector{<:Real}, name::Symbol)
     counts = Vector{Int}(undef, length(fv))
     @inbounds for i in eachindex(fv)
         r = round(Int, fv[i])
-        abs(fv[i] - r) <= 1e-9 ||
-            throw(CommunityDomainError(name, v[i],
-                                       "$name must contain nonnegative integer counts"))
+        abs(fv[i] - r) <= 1.0e-9 ||
+            throw(
+            CommunityDomainError(
+                name, v[i],
+                "$name must contain nonnegative integer counts"
+            )
+        )
         counts[i] = r
     end
     return counts

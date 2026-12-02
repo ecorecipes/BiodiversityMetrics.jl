@@ -41,8 +41,8 @@ module BiodiversityMetrics
 
 using Distributions: Normal, quantile
 using EcologicalInterfaces: EcologicalInterfaces, NoIntervention, apply_action,
-                            draw_weights, no_intervention, outcome, parameter_draws,
-                            simulate, with_parameters
+    draw_weights, no_intervention, outcome, parameter_draws,
+    simulate, with_parameters
 using LinearAlgebra: Diagonal, Symmetric, det, dot, eigen, eigvals, mul!, norm, svd, tr
 using Logging: @warn
 using Random: AbstractRNG, Xoshiro, shuffle!
@@ -54,45 +54,45 @@ using Tables: Tables
 
 # Errors
 export BiodiversityError, CommunityDomainError, PhylogenyError, OrdinationError,
-       MissingBiodiversityExtensionError
+    MissingBiodiversityExtensionError
 
 # Hill numbers, Leinster-Cobbold, Jost alpha-beta-gamma, Chao & rarefaction/extrapolation
 export hill_number, shannon_entropy, simpson_index, pielou_evenness,
-       similarity_from_distance, leinster_cobbold_diversity, DiversityProfile,
-       diversity_profile, AlphaBetaGammaResult, alpha_beta_gamma, ChaoEstimatorResult,
-       chao1, chao2, sample_coverage, RarefactionExtrapolationResult,
-       rarefaction_extrapolation, CoverageStandardizedResult,
-       coverage_standardized_diversity
+    similarity_from_distance, leinster_cobbold_diversity, DiversityProfile,
+    diversity_profile, AlphaBetaGammaResult, alpha_beta_gamma, ChaoEstimatorResult,
+    chao1, chao2, sample_coverage, RarefactionExtrapolationResult,
+    rarefaction_extrapolation, CoverageStandardizedResult,
+    coverage_standardized_diversity
 
 # Pairwise dissimilarities & Baselga beta-diversity partitioning
 export DissimilarityMatrix, dissimilarity_matrix, BaselgaBetaResult, baselga_beta,
-       BaselgaMultisiteResult, baselga_multisite
+    BaselgaMultisiteResult, baselga_multisite
 
 # Ordination & PERMANOVA
 export PCAResult, fit_pca, PCoAResult, fit_pcoa, NMDSResult, fit_nmds, RDAResult, fit_rda,
-       CCAResult, fit_cca, PermanovaResult, permanova
+    CCAResult, fit_cca, PermanovaResult, permanova
 
 # Functional diversity
 export gower_distance, convex_hull_volume, rao_q, functional_hill_number,
-       FunctionalDiversityResult, functional_diversity
+    FunctionalDiversityResult, functional_diversity
 
 # Phylogenetic diversity
 export PhyloTree, parse_newick, tip_names, total_branch_length, cophenetic_matrix,
-       faith_pd, mean_pairwise_distance, mean_nearest_taxon_distance,
-       PhylogeneticSESResult, ses_mpd, ses_mntd, phylogenetic_hill_number
+    faith_pd, mean_pairwise_distance, mean_nearest_taxon_distance,
+    PhylogeneticSESResult, ses_mpd, ses_mntd, phylogenetic_hill_number
 
 # BEF & Modern Coexistence Theory
 export LoreauHectorResult, loreau_hector_partition, ChessonCoexistenceResult,
-       invasion_growth_rate_mct, chesson_coexistence
+    invasion_growth_rate_mct, chesson_coexistence
 
 # Conservation indicators
 export LivingPlanetIndexResult, living_planet_index, IUCNAssessment, iucn_criterion_a,
-       iucn_criterion_b, extent_of_occurrence, area_of_occupancy, BIIResult,
-       biodiversity_intactness_index
+    iucn_criterion_b, extent_of_occurrence, area_of_occupancy, BIIResult,
+    biodiversity_intactness_index
 
 # Ecosystem interfaces & weak-dependency extension hooks
 export CommunityScenarioProblem, biodiversity_utility, biodiversity_decision_problem,
-       community_diversity_map, beta_diversity_from_sdm
+    community_diversity_map, beta_diversity_from_sdm
 
 include("errors.jl")
 include("utils.jl")

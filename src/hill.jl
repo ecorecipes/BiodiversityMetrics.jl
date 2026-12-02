@@ -23,14 +23,14 @@ with exact limits at `q = 0` (species richness ``S``), `q = 1` (exponential Shan
 ``1 / \\sum p_i^2``), and `q = Inf` (inverse Berger–Parker dominance ``1 / \\max_i p_i``).
 Returns `0.0` for an all-zero abundance vector.
 """
-function hill_number(abundances::AbstractVector{<:Real}, q::Real=1.0)
+function hill_number(abundances::AbstractVector{<:Real}, q::Real = 1.0)
     x = _check_nonneg_vector(abundances, :abundances)
     qf = _check_order_q(q)
     tot = sum(x)
     tot == 0.0 && return 0.0
     if qf == 0.0
         return Float64(count(>(0.0), x))
-    elseif abs(qf - 1.0) < 1e-10
+    elseif abs(qf - 1.0) < 1.0e-10
         h = 0.0
         @inbounds for xi in x
             if xi > 0.0
@@ -63,7 +63,7 @@ function hill_number(abundances::AbstractVector{<:Real}, q::Real=1.0)
     end
 end
 
-function hill_number(comm::AbstractMatrix{<:Real}, q::Real=1.0)
+function hill_number(comm::AbstractMatrix{<:Real}, q::Real = 1.0)
     M = _check_abundance_matrix(comm, :comm)
     _check_order_q(q)
     return Float64[hill_number(view(M, i, :), q) for i in axes(M, 1)]
@@ -76,7 +76,7 @@ end
 Compute the Shannon–Wiener entropy ``H = -\\sum_{p_i > 0} p_i \\log_b(p_i)`` (default natural
 logarithm, `base = MathConstants.e`). Returns `0.0` for an empty assemblage.
 """
-function shannon_entropy(abundances::AbstractVector{<:Real}; base::Real=MathConstants.e)
+function shannon_entropy(abundances::AbstractVector{<:Real}; base::Real = MathConstants.e)
     x = _check_nonneg_vector(abundances, :abundances)
     b = Float64(base)
     (isfinite(b) && b > 0.0 && b != 1.0) ||
@@ -93,7 +93,7 @@ function shannon_entropy(abundances::AbstractVector{<:Real}; base::Real=MathCons
     return b == MathConstants.e ? h : h / log(b)
 end
 
-function shannon_entropy(comm::AbstractMatrix{<:Real}; base::Real=MathConstants.e)
+function shannon_entropy(comm::AbstractMatrix{<:Real}; base::Real = MathConstants.e)
     M = _check_abundance_matrix(comm, :comm)
     return Float64[shannon_entropy(view(M, i, :); base) for i in axes(M, 1)]
 end
@@ -108,7 +108,7 @@ Compute a Simpson-family diversity or concentration index:
 - `kind = :concentration`: ``\\lambda = \\sum_i p_i^2`` (Simpson concentration).
 - `kind = :inverse`: ``1 / \\sum_i p_i^2 = {}^2 D`` (matches `vegan::diversity(..., "invsimpson")`).
 """
-function simpson_index(abundances::AbstractVector{<:Real}; kind::Symbol=:gini_simpson)
+function simpson_index(abundances::AbstractVector{<:Real}; kind::Symbol = :gini_simpson)
     kind in (:gini_simpson, :concentration, :inverse) ||
         throw(ArgumentError("kind must be :gini_simpson, :concentration, or :inverse; got :$kind"))
     x = _check_nonneg_vector(abundances, :abundances)
@@ -130,7 +130,7 @@ function simpson_index(abundances::AbstractVector{<:Real}; kind::Symbol=:gini_si
     end
 end
 
-function simpson_index(comm::AbstractMatrix{<:Real}; kind::Symbol=:gini_simpson)
+function simpson_index(comm::AbstractMatrix{<:Real}; kind::Symbol = :gini_simpson)
     M = _check_abundance_matrix(comm, :comm)
     return Float64[simpson_index(view(M, i, :); kind) for i in axes(M, 1)]
 end
@@ -168,8 +168,10 @@ Convert a pairwise dissimilarity matrix `D` into a species similarity matrix ``Z
 - `transform = :exponential` (default, Leinster & Cobbold 2012): ``Z_{ij} = \\exp(-d_{ij} / \\text{scale})``.
 - `transform = :linear` (Chao et al. 2019 threshold kernel): ``Z_{ij} = \\max(0, 1 - d_{ij} / \\text{scale})``.
 """
-function similarity_from_distance(D::AbstractMatrix{<:Real}; scale::Real=1.0,
-                                  transform::Symbol=:exponential)
+function similarity_from_distance(
+        D::AbstractMatrix{<:Real}; scale::Real = 1.0,
+        transform::Symbol = :exponential
+    )
     Dm = _check_dissimilarity_matrix(D, :D)
     s = Float64(scale)
     (isfinite(s) && s > 0.0) ||
@@ -192,20 +194,32 @@ end
 
 function _check_similarity_matrix(Z::AbstractMatrix{<:Real}, n::Int)
     size(Z) == (n, n) ||
-        throw(CommunityDomainError(:Z, size(Z),
-                                   "similarity matrix Z must have size ($n, $n)"))
+        throw(
+        CommunityDomainError(
+            :Z, size(Z),
+            "similarity matrix Z must have size ($n, $n)"
+        )
+    )
     Zm = Matrix{Float64}(undef, n, n)
     @inbounds for j in 1:n, i in 1:n
         val = Float64(Z[i, j])
         (isfinite(val) && val >= 0.0) ||
-            throw(CommunityDomainError(:Z, Z[i, j],
-                                       "similarity matrix Z must be finite and nonnegative"))
+            throw(
+            CommunityDomainError(
+                :Z, Z[i, j],
+                "similarity matrix Z must be finite and nonnegative"
+            )
+        )
         Zm[i, j] = val
     end
     @inbounds for i in 1:n
         Zm[i, i] > 0.0 ||
-            throw(CommunityDomainError(:Z, Zm[i, i],
-                                       "diagonal entries Z[i, i] must be strictly positive"))
+            throw(
+            CommunityDomainError(
+                :Z, Zm[i, i],
+                "diagonal entries Z[i, i] must be strictly positive"
+            )
+        )
     end
     return Zm
 end
@@ -228,8 +242,10 @@ with exact limits at `q = 0` (``\\sum_{p_i > 0} p_i / (Z p)_i``), `q = 1`
 `q = Inf` (``1 / \\max_{p_i > 0} (Z p)_i``). Reduces identically to [`hill_number`](@ref)
 when ``Z = I``.
 """
-function leinster_cobbold_diversity(abundances::AbstractVector{<:Real},
-                                    Z::AbstractMatrix{<:Real}, q::Real=1.0)
+function leinster_cobbold_diversity(
+        abundances::AbstractVector{<:Real},
+        Z::AbstractMatrix{<:Real}, q::Real = 1.0
+    )
     x = _check_nonneg_vector(abundances, :abundances)
     qf = _check_order_q(q)
     n = length(x)
@@ -246,7 +262,7 @@ function leinster_cobbold_diversity(abundances::AbstractVector{<:Real},
             end
         end
         return s
-    elseif abs(qf - 1.0) < 1e-10
+    elseif abs(qf - 1.0) < 1.0e-10
         h = 0.0
         @inbounds for i in 1:n
             if p[i] > 0.0
@@ -281,8 +297,10 @@ function leinster_cobbold_diversity(abundances::AbstractVector{<:Real},
     end
 end
 
-function leinster_cobbold_diversity(comm::AbstractMatrix{<:Real},
-                                    Z::AbstractMatrix{<:Real}, q::Real=1.0)
+function leinster_cobbold_diversity(
+        comm::AbstractMatrix{<:Real},
+        Z::AbstractMatrix{<:Real}, q::Real = 1.0
+    )
     M = _check_abundance_matrix(comm, :comm)
     _check_order_q(q)
     Zm = _check_similarity_matrix(Z, size(M, 2))
@@ -299,12 +317,16 @@ struct DiversityProfile
     qs::Vector{Float64}
     values::Vector{Float64}
     similarity_sensitive::Bool
-    function DiversityProfile(qs::AbstractVector{<:Real}, values::AbstractVector{<:Real},
-                              similarity_sensitive::Bool)
+    function DiversityProfile(
+            qs::AbstractVector{<:Real}, values::AbstractVector{<:Real},
+            similarity_sensitive::Bool
+        )
         length(qs) == length(values) ||
             throw(ArgumentError("qs and values must have equal length"))
-        return new(Float64[Float64(q) for q in qs], Float64[Float64(v) for v in values],
-                   similarity_sensitive)
+        return new(
+            Float64[Float64(q) for q in qs], Float64[Float64(v) for v in values],
+            similarity_sensitive
+        )
     end
 end
 
@@ -315,9 +337,11 @@ end
 Evaluate a full Hill-number diversity profile (or Leinster–Cobbold similarity-sensitive
 profile when similarity matrix `Z` is supplied) over orders `qs`.
 """
-function diversity_profile(abundances::AbstractVector{<:Real};
-                           qs::AbstractVector{<:Real}=collect(0.0:0.25:3.0),
-                           Z::Union{Nothing,AbstractMatrix{<:Real}}=nothing)
+function diversity_profile(
+        abundances::AbstractVector{<:Real};
+        qs::AbstractVector{<:Real} = collect(0.0:0.25:3.0),
+        Z::Union{Nothing, AbstractMatrix{<:Real}} = nothing
+    )
     x = _check_nonneg_vector(abundances, :abundances)
     isempty(qs) && throw(CommunityDomainError(:qs, qs, "qs must be non-empty"))
     qvec = Float64[_check_order_q(q) for q in qs]
@@ -378,24 +402,34 @@ weights and any order `q ≥ 0`:
 
 Requires every site with positive weight to have positive total abundance.
 """
-function alpha_beta_gamma(comm::AbstractMatrix{<:Real}, q::Real=1.0;
-                          weights::Union{Symbol,AbstractVector{<:Real}}=:equal)
+function alpha_beta_gamma(
+        comm::AbstractMatrix{<:Real}, q::Real = 1.0;
+        weights::Union{Symbol, AbstractVector{<:Real}} = :equal
+    )
     M = _check_abundance_matrix(comm, :comm)
     qf = _check_order_q(q)
     N, S = size(M)
-    row_sums = vec(sum(M; dims=2))
+    row_sums = vec(sum(M; dims = 2))
     w = if weights === :equal
         fill(1.0 / N, N)
     elseif weights === :abundance
         tot = sum(row_sums)
         tot > 0.0 ||
-            throw(CommunityDomainError(:comm, tot,
-                                       "community matrix has zero total abundance"))
+            throw(
+            CommunityDomainError(
+                :comm, tot,
+                "community matrix has zero total abundance"
+            )
+        )
         row_sums ./ tot
     elseif weights isa AbstractVector{<:Real}
         length(weights) == N ||
-            throw(CommunityDomainError(:weights, length(weights),
-                                       "weights length must equal number of sites ($N)"))
+            throw(
+            CommunityDomainError(
+                :weights, length(weights),
+                "weights length must equal number of sites ($N)"
+            )
+        )
         wv = _check_nonneg_vector(weights, :weights)
         sw = sum(wv)
         sw > 0.0 ||
@@ -413,8 +447,12 @@ function alpha_beta_gamma(comm::AbstractMatrix{<:Real}, q::Real=1.0;
             end
             site_divs[k] = hill_number(view(P, k, :), qf)
         elseif w[k] > 0.0
-            throw(CommunityDomainError(:comm, k,
-                                       "site $k has positive weight but zero total abundance"))
+            throw(
+                CommunityDomainError(
+                    :comm, k,
+                    "site $k has positive weight but zero total abundance"
+                )
+            )
         end
     end
     # Pooled species proportions p_bar = sum_k w_k p_{k, :}
@@ -430,7 +468,7 @@ function alpha_beta_gamma(comm::AbstractMatrix{<:Real}, q::Real=1.0;
     alpha = if qf == 0.0
         n_pos = count(>(0.0), w)
         sum(site_divs[k] for k in 1:N if w[k] > 0.0) / n_pos
-    elseif abs(qf - 1.0) < 1e-10
+    elseif abs(qf - 1.0) < 1.0e-10
         h_alpha = 0.0
         for k in 1:N
             w[k] > 0.0 || continue
@@ -493,14 +531,18 @@ struct ChaoEstimatorResult
     conf::Float64
 end
 
-function _chao_asymptotic(s_obs::Int, f1::Int, f2::Int, n::Int, estimator::Symbol,
-                          conf::Float64)
+function _chao_asymptotic(
+        s_obs::Int, f1::Int, f2::Int, n::Int, estimator::Symbol,
+        conf::Float64
+    )
     (0.0 < conf < 1.0) ||
         throw(CommunityDomainError(:conf, conf, "conf must lie strictly between 0 and 1"))
     z = quantile(Normal(), 0.5 + 0.5 * conf)
     n <= 1 &&
-        return ChaoEstimatorResult(estimator, s_obs, Float64(s_obs), 0.0, Float64(s_obs),
-                                   Float64(s_obs), f1, f2, n, false, conf)
+        return ChaoEstimatorResult(
+        estimator, s_obs, Float64(s_obs), 0.0, Float64(s_obs),
+        Float64(s_obs), f1, f2, n, false, conf
+    )
     c_n = (n - 1.0) / n
     bias_corr = (f2 == 0)
     f0 = if f2 > 0
@@ -513,10 +555,12 @@ function _chao_asymptotic(s_obs::Int, f1::Int, f2::Int, n::Int, estimator::Symbo
         r = f1 / f2
         f2 * (0.5 * c_n * r^2 + c_n^2 * r^3 + 0.25 * c_n^2 * r^4)
     elseif f1 > 0
-        max(0.0,
+        max(
+            0.0,
             0.5 * c_n * f1 * (f1 - 1.0) +
-            0.25 * c_n^2 * f1 * (2.0 * f1 - 1.0)^2 -
-            0.25 * c_n^2 * (f1^4) / max(est, 1.0))
+                0.25 * c_n^2 * f1 * (2.0 * f1 - 1.0)^2 -
+                0.25 * c_n^2 * (f1^4) / max(est, 1.0)
+        )
     else
         0.0
     end
@@ -530,8 +574,10 @@ function _chao_asymptotic(s_obs::Int, f1::Int, f2::Int, n::Int, estimator::Symbo
         lo = Float64(s_obs)
         hi = Float64(s_obs)
     end
-    return ChaoEstimatorResult(estimator, s_obs, est, se, lo, hi, f1, f2, n, bias_corr,
-                               conf)
+    return ChaoEstimatorResult(
+        estimator, s_obs, est, se, lo, hi, f1, f2, n, bias_corr,
+        conf
+    )
 end
 
 """
@@ -542,7 +588,7 @@ from individual abundance counts, including the finite-sample ``(n - 1) / n`` fa
 (matching `iNEXT::ChaoRichness`), analytical standard error, and log-normal confidence
 interval at level `conf`.
 """
-function chao1(counts::AbstractVector{<:Real}; conf::Real=0.95)
+function chao1(counts::AbstractVector{<:Real}; conf::Real = 0.95)
     c = _check_integer_counts(counts, :counts)
     n = sum(c)
     s_obs = count(>(0), c)
@@ -560,21 +606,27 @@ Compute the Chao2 incidence-based asymptotic species richness estimator (Chao 19
 either a site × species community matrix (automatically binarised to presence/absence) or a
 vector of species incidence frequencies across `n_samples` sampling units.
 """
-function chao2(comm::AbstractMatrix{<:Real}; conf::Real=0.95)
+function chao2(comm::AbstractMatrix{<:Real}; conf::Real = 0.95)
     M = _check_abundance_matrix(comm, :comm)
     T = size(M, 1)
     inc = Int[count(>(0.0), view(M, :, j)) for j in axes(M, 2)]
     return chao2(inc, T; conf)
 end
 
-function chao2(incidence_counts::AbstractVector{<:Real}, n_samples::Integer;
-               conf::Real=0.95)
+function chao2(
+        incidence_counts::AbstractVector{<:Real}, n_samples::Integer;
+        conf::Real = 0.95
+    )
     T = Int(n_samples)
     T >= 1 || throw(CommunityDomainError(:n_samples, n_samples, "n_samples must be >= 1"))
     y = _check_integer_counts(incidence_counts, :incidence_counts)
     all(<=(T), y) ||
-        throw(CommunityDomainError(:incidence_counts, maximum(y),
-                                   "incidence count cannot exceed n_samples ($T)"))
+        throw(
+        CommunityDomainError(
+            :incidence_counts, maximum(y),
+            "incidence count cannot exceed n_samples ($T)"
+        )
+    )
     s_obs = count(>(0), y)
     q1 = count(==(1), y)
     q2 = count(==(2), y)
@@ -702,7 +754,7 @@ function _rarefy_q_int(pos::Vector{Int}, n::Int, m::Int, q::Float64)
             end
         end
         return Float64(s_obs) - s
-    elseif abs(q - 1.0) < 1e-10
+    elseif abs(q - 1.0) < 1.0e-10
         # Exact Chao et al. (2014) Eq. 4b
         l_den = _logchoose(n, m)
         h = 0.0
@@ -754,15 +806,15 @@ function _extrapolate_q(pos::Vector{Int}, n::Int, m::Float64, q::Float64)
     f2 = count(==(2), pos)
     if q == 0.0
         f0 = f2 > 0 ? ((n - 1.0) / n) * (f1 * f1) / (2.0 * f2) :
-             ((n - 1.0) / n) * (f1 * (f1 - 1.0)) / 2.0
+            ((n - 1.0) / n) * (f1 * (f1 - 1.0)) / 2.0
         (f0 <= 0.0 || f1 == 0) && return Float64(s_obs)
         step = f1 / (n * f0 + f1)
         return Float64(s_obs) + f0 * (1.0 - (1.0 - step)^m_star)
-    elseif abs(q - 1.0) < 1e-10
+    elseif abs(q - 1.0) < 1.0e-10
         d_obs = hill_number(Float64.(pos), 1.0)
         d_asy = exp(_chao_wang_jost_entropy(pos, n))
         d0 = d_asy - d_obs
-        d0 <= 1e-15 && return d_obs
+        d0 <= 1.0e-15 && return d_obs
         # Smooth C^1 linkage across m = n using exact one-step increment at n-1 -> n
         d_nm1 = n >= 2 ? _rarefy_q_int(pos, n, n - 1, 1.0) : 1.0
         d1 = max(0.0, d_obs - d_nm1)
@@ -787,7 +839,7 @@ function _extrapolate_q(pos::Vector{Int}, n::Int, m::Float64, q::Float64)
         p_hat = _bootstrap_assemblage_probs(pos, n)
         d_asy = max(d_obs, hill_number(p_hat, q))
         d0 = d_asy - d_obs
-        (d0 <= 1e-15 || d1 <= 0.0) && return d_obs
+        (d0 <= 1.0e-15 || d1 <= 0.0) && return d_obs
         return d_obs + d0 * (1.0 - (d0 / (d0 + d1))^m_star)
     end
 end
@@ -820,7 +872,7 @@ function _bootstrap_assemblage_probs(pos::Vector{Int}, n::Int)
     f2 = count(==(2), pos)
     c_hat = sample_coverage(pos)
     f0 = f2 > 0 ? ((n - 1.0) / n) * (f1 * f1) / (2.0 * f2) :
-         ((n - 1.0) / n) * (f1 * (f1 - 1.0)) / 2.0
+        ((n - 1.0) / n) * (f1 * (f1 - 1.0)) / 2.0
     f0_int = max(0, ceil(Int, f0))
     # Chao et al. (2014) Appendix G bootstrap species relative abundances
     denom = 0.0
@@ -856,9 +908,9 @@ struct RarefactionExtrapolationResult
     sizes::Vector{Float64}
     qs::Vector{Float64}
     diversity::Matrix{Float64}      # length(sizes) x length(qs)
-    se::Union{Nothing,Matrix{Float64}}
-    lower::Union{Nothing,Matrix{Float64}}
-    upper::Union{Nothing,Matrix{Float64}}
+    se::Union{Nothing, Matrix{Float64}}
+    lower::Union{Nothing, Matrix{Float64}}
+    upper::Union{Nothing, Matrix{Float64}}
     coverage::Vector{Float64}
     method::Vector{Symbol}          # :rarefaction, :observed, :extrapolation
     observed_n::Int
@@ -866,7 +918,7 @@ struct RarefactionExtrapolationResult
     observed_coverage::Float64
     n_boot::Int
     conf::Float64
-    boot_draws::Union{Nothing,Array{Float64,3}} # n_boot x length(sizes) x length(qs)
+    boot_draws::Union{Nothing, Array{Float64, 3}} # n_boot x length(sizes) x length(qs)
 end
 
 """
@@ -882,10 +934,12 @@ When `n_boot > 0`, computes bootstrap standard errors and normal-approximation c
 intervals at level `conf` using Chao et al. (2014) Appendix G bootstrap assemblages driven
 by a seeded `Random.Xoshiro(seed)`.
 """
-function rarefaction_extrapolation(counts::AbstractVector{<:Real};
-                                   sizes::Union{Nothing,AbstractVector{<:Real}}=nothing,
-                                   qs::AbstractVector{<:Real}=[0.0, 1.0, 2.0],
-                                   n_boot::Integer=0, seed::Integer=1, conf::Real=0.95)
+function rarefaction_extrapolation(
+        counts::AbstractVector{<:Real};
+        sizes::Union{Nothing, AbstractVector{<:Real}} = nothing,
+        qs::AbstractVector{<:Real} = [0.0, 1.0, 2.0],
+        n_boot::Integer = 0, seed::Integer = 1, conf::Real = 0.95
+    )
     c = _check_integer_counts(counts, :counts)
     pos = filter(>(0), c)
     n = sum(pos)
@@ -898,8 +952,8 @@ function rarefaction_extrapolation(counts::AbstractVector{<:Real};
     (0.0 < cf < 1.0) ||
         throw(CommunityDomainError(:conf, conf, "conf must lie strictly between 0 and 1"))
     m_vec = if sizes === nothing
-        s_lo = unique(round.(Int, range(1, n; length=min(n, 15))))
-        s_hi = unique(round.(Int, range(n, 2 * n; length=min(n + 1, 15))))
+        s_lo = unique(round.(Int, range(1, n; length = min(n, 15))))
+        s_hi = unique(round.(Int, range(n, 2 * n; length = min(n + 1, 15))))
         Float64.(sort!(unique(vcat(s_lo, s_hi))))
     else
         isempty(sizes) &&
@@ -916,22 +970,24 @@ function rarefaction_extrapolation(counts::AbstractVector{<:Real};
     methods_vec = Vector{Symbol}(undef, nm)
     for (i, m) in enumerate(m_vec)
         cov_vec[i] = _coverage_at_size(pos, n, m)
-        methods_vec[i] = abs(m - n) < 1e-9 ? :observed :
-                         (m < n ? :rarefaction : :extrapolation)
+        methods_vec[i] = abs(m - n) < 1.0e-9 ? :observed :
+            (m < n ? :rarefaction : :extrapolation)
         for (j, q) in enumerate(qvec)
             div_mat[i, j] = _diversity_at_size(pos, n, m, q)
         end
     end
     obs_cov = sample_coverage(pos)
     if nb == 0
-        return RarefactionExtrapolationResult(m_vec, qvec, div_mat, nothing, nothing,
-                                              nothing, cov_vec, methods_vec, n, length(pos),
-                                              obs_cov, 0, cf, nothing)
+        return RarefactionExtrapolationResult(
+            m_vec, qvec, div_mat, nothing, nothing,
+            nothing, cov_vec, methods_vec, n, length(pos),
+            obs_cov, 0, cf, nothing
+        )
     end
     rng = Xoshiro(Int(seed))
     p_boot = _bootstrap_assemblage_probs(pos, n)
     S_boot = length(p_boot)
-    draws = Array{Float64,3}(undef, nb, nm, nq)
+    draws = Array{Float64, 3}(undef, nb, nm, nq)
     w_boot = Weights(p_boot)
     boot_counts = Vector{Int}(undef, S_boot)
     for b in 1:nb
@@ -951,14 +1007,16 @@ function rarefaction_extrapolation(counts::AbstractVector{<:Real};
     lo_mat = Matrix{Float64}(undef, nm, nq)
     hi_mat = Matrix{Float64}(undef, nm, nq)
     for j in 1:nq, i in 1:nm
-        s_ij = nb > 1 ? std(view(draws, :, i, j); corrected=true) : 0.0
+        s_ij = nb > 1 ? std(view(draws, :, i, j); corrected = true) : 0.0
         se_mat[i, j] = s_ij
         lo_mat[i, j] = max(0.0, div_mat[i, j] - z * s_ij)
         hi_mat[i, j] = div_mat[i, j] + z * s_ij
     end
-    return RarefactionExtrapolationResult(m_vec, qvec, div_mat, se_mat, lo_mat, hi_mat,
-                                          cov_vec, methods_vec, n, length(pos), obs_cov, nb,
-                                          cf, draws)
+    return RarefactionExtrapolationResult(
+        m_vec, qvec, div_mat, se_mat, lo_mat, hi_mat,
+        cov_vec, methods_vec, n, length(pos), obs_cov, nb,
+        cf, draws
+    )
 end
 
 """
@@ -986,29 +1044,35 @@ a specified target sample coverage `target_coverage ∈ (0, 1)`. Finds the sampl
 ``m^*`` achieving ``\\hat{C}(m^*) = C^*`` and evaluates Hill numbers of orders `qs` at
 ``m^*``.
 """
-function coverage_standardized_diversity(counts::AbstractVector{<:Real},
-                                         target_coverage::Real;
-                                         qs::AbstractVector{<:Real}=[0.0, 1.0, 2.0])
+function coverage_standardized_diversity(
+        counts::AbstractVector{<:Real},
+        target_coverage::Real;
+        qs::AbstractVector{<:Real} = [0.0, 1.0, 2.0]
+    )
     c = _check_integer_counts(counts, :counts)
     pos = filter(>(0), c)
     n = sum(pos)
     n >= 2 || throw(CommunityDomainError(:counts, n, "total count must be >= 2"))
     tc = Float64(target_coverage)
     (isfinite(tc) && 0.0 < tc < 1.0) ||
-        throw(CommunityDomainError(:target_coverage, target_coverage,
-                                   "target_coverage must lie strictly in (0, 1)"))
+        throw(
+        CommunityDomainError(
+            :target_coverage, target_coverage,
+            "target_coverage must lie strictly in (0, 1)"
+        )
+    )
     qvec = Float64[_check_order_q(q) for q in qs]
     c_obs = sample_coverage(pos)
     f1 = count(==(1), pos)
     f2 = count(==(2), pos)
-    if abs(tc - c_obs) < 1e-12
+    if abs(tc - c_obs) < 1.0e-12
         m_star = Float64(n)
         meth = :observed
     elseif tc < c_obs
         meth = :rarefaction
         c1 = _rarefy_coverage_int(pos, n, 1)
         if tc <= c1
-            m_star = max(1.0, tc / max(c1, 1e-12))
+            m_star = max(1.0, tc / max(c1, 1.0e-12))
         else
             # Discrete bracket [m_lo, m_hi] inside 1:n with linear interpolation
             lo = 1

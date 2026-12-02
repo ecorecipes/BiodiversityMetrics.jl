@@ -37,20 +37,26 @@ Perform Principal Components Analysis via SVD on a site × variable matrix `X`.
   variances, matching unconstrained `vegan::rda`).
 - `site_scores` holds principal coordinates (`X_centered * V`, scaling 1).
 """
-function fit_pca(X::AbstractMatrix{<:Real}; scale::Bool=false,
-                 n_axes::Union{Nothing,Integer}=nothing)
+function fit_pca(
+        X::AbstractMatrix{<:Real}; scale::Bool = false,
+        n_axes::Union{Nothing, Integer} = nothing
+    )
     M = _check_finite_matrix(X, :X)
     n, p = size(M)
     n >= 2 || throw(OrdinationError(:pca, "PCA requires at least 2 observations, got $n"))
-    mu = vec(mean(M; dims=1))
+    mu = vec(mean(M; dims = 1))
     Xc = M .- mu'
     sc = ones(Float64, p)
     if scale
         for j in 1:p
-            s = std(view(M, :, j); corrected=true)
+            s = std(view(M, :, j); corrected = true)
             s > 0.0 ||
-                throw(OrdinationError(:pca,
-                                      "column $j has zero variance and cannot be scaled"))
+                throw(
+                OrdinationError(
+                    :pca,
+                    "column $j has zero variance and cannot be scaled"
+                )
+            )
             sc[j] = s
             @. Xc[:, j] /= s
         end
@@ -94,8 +100,8 @@ StatsAPI.nobs(r::PCoAResult) = r.n_obs
 
 function _gower_center(A::Matrix{Float64})
     n = size(A, 1)
-    row_m = mean(A; dims=2)
-    col_m = mean(A; dims=1)
+    row_m = mean(A; dims = 2)
+    col_m = mean(A; dims = 1)
     grand = mean(A)
     G = Matrix{Float64}(undef, n, n)
     @inbounds for j in 1:n, i in 1:n
@@ -119,8 +125,10 @@ Negative eigenvalues arising from non-Euclidean dissimilarities are handled by `
   ``d_{ij}^* = d_{ij} + c_2``, computed as the largest real eigenvalue of the ``2n \\times 2n``
   block matrix ``[0\\; 2 G; -I\\; -4 G_1]``.
 """
-function fit_pcoa(D::Union{AbstractMatrix{<:Real},DissimilarityMatrix};
-                  correction::Symbol=:none, n_axes::Union{Nothing,Integer}=nothing)
+function fit_pcoa(
+        D::Union{AbstractMatrix{<:Real}, DissimilarityMatrix};
+        correction::Symbol = :none, n_axes::Union{Nothing, Integer} = nothing
+    )
     correction in (:none, :lingoes, :cailliez) ||
         throw(ArgumentError("correction must be :none, :lingoes, or :cailliez; got :$correction"))
     Dm = _as_matrix(D)
@@ -129,10 +137,10 @@ function fit_pcoa(D::Union{AbstractMatrix{<:Real},DissimilarityMatrix};
     A = -0.5 .* (Dm .^ 2)
     G = _gower_center(A)
     ef = eigen(Symmetric(G))
-    perm = sortperm(ef.values; rev=true)
+    perm = sortperm(ef.values; rev = true)
     vals_raw = ef.values[perm]
     vecs_raw = ef.vectors[:, perm]
-    n_neg = count(<(-1e-10), vals_raw)
+    n_neg = count(<(-1.0e-10), vals_raw)
     c_corr = 0.0
     vals = vals_raw
     vecs = vecs_raw
@@ -144,7 +152,7 @@ function fit_pcoa(D::Union{AbstractMatrix{<:Real},DissimilarityMatrix};
         end
         G_adj = _gower_center(-0.5 .* (D_adj .^ 2))
         ef_adj = eigen(Symmetric(G_adj))
-        p_adj = sortperm(ef_adj.values; rev=true)
+        p_adj = sortperm(ef_adj.values; rev = true)
         vals = ef_adj.values[p_adj]
         vecs = ef_adj.vectors[:, p_adj]
     elseif correction === :cailliez && n_neg > 0
@@ -156,7 +164,7 @@ function fit_pcoa(D::Union{AbstractMatrix{<:Real},DissimilarityMatrix};
         end
         B[(n + 1):(2n), (n + 1):(2n)] .= -4.0 .* G1
         ev_c = eigvals(B)
-        c_corr = maximum(real(z) for z in ev_c if abs(imag(z)) < 1e-8)
+        c_corr = maximum(real(z) for z in ev_c if abs(imag(z)) < 1.0e-8)
         c_corr = max(0.0, c_corr)
         D_adj = Matrix{Float64}(undef, n, n)
         @inbounds for j in 1:n, i in 1:n
@@ -164,11 +172,11 @@ function fit_pcoa(D::Union{AbstractMatrix{<:Real},DissimilarityMatrix};
         end
         G_adj = _gower_center(-0.5 .* (D_adj .^ 2))
         ef_adj = eigen(Symmetric(G_adj))
-        p_adj = sortperm(ef_adj.values; rev=true)
+        p_adj = sortperm(ef_adj.values; rev = true)
         vals = ef_adj.values[p_adj]
         vecs = ef_adj.vectors[:, p_adj]
     end
-    pos_idx = findall(>(1e-12), vals)
+    pos_idx = findall(>(1.0e-12), vals)
     isempty(pos_idx) &&
         throw(OrdinationError(:pcoa, "dissimilarity matrix has no positive eigenvalues"))
     k = n_axes === nothing ? length(pos_idx) : min(Int(n_axes), length(pos_idx))
@@ -249,14 +257,16 @@ function _pairwise_euclidean(X::Matrix{Float64})
     return D
 end
 
-function _nmds_single_run(D_target::Matrix{Float64}, X0::Matrix{Float64},
-                          pairs_i::Vector{Int}, pairs_j::Vector{Int},
-                          delta::Vector{Float64}, max_iter::Int, tol::Float64)
+function _nmds_single_run(
+        D_target::Matrix{Float64}, X0::Matrix{Float64},
+        pairs_i::Vector{Int}, pairs_j::Vector{Int},
+        delta::Vector{Float64}, max_iter::Int, tol::Float64
+    )
     n, k = size(X0)
     m = length(delta)
     X = copy(X0)
     # Center and normalize scale
-    X .-= mean(X; dims=1)
+    X .-= mean(X; dims = 1)
     nrm = norm(X)
     nrm > 0.0 && (X ./= nrm)
     prev_stress = Inf
@@ -274,7 +284,7 @@ function _nmds_single_run(D_target::Matrix{Float64}, X0::Matrix{Float64},
             d_vec[p] = D_cur[pairs_i[p], pairs_j[p]]
         end
         # Primary approach to ties: order by (delta, d_cur)
-        sort!(ord; by=p -> (delta[p], d_vec[p]))
+        sort!(ord; by = p -> (delta[p], d_vec[p]))
         y_sorted = Float64[d_vec[p] for p in ord]
         dhat_sorted = _pav_isotonic(y_sorted)
         # Compute Kruskal stress-1 and fill symmetric disparity matrix
@@ -293,7 +303,7 @@ function _nmds_single_run(D_target::Matrix{Float64}, X0::Matrix{Float64},
             dhat_mat[jj, ii] = dh
         end
         stress = den > 0.0 ? sqrt(num / den) : 0.0
-        if abs(prev_stress - stress) < tol || stress < 1e-10
+        if abs(prev_stress - stress) < tol || stress < 1.0e-10
             converged = true
             break
         end
@@ -302,7 +312,7 @@ function _nmds_single_run(D_target::Matrix{Float64}, X0::Matrix{Float64},
         fill!(B, 0.0)
         @inbounds for j in 1:n, i in (j + 1):n
             dij = D_cur[i, j]
-            if dij > 1e-12
+            if dij > 1.0e-12
                 val = -dhat_mat[i, j] / dij
                 B[i, j] = val
                 B[j, i] = val
@@ -311,7 +321,7 @@ function _nmds_single_run(D_target::Matrix{Float64}, X0::Matrix{Float64},
             end
         end
         X = (B * X) ./ n
-        X .-= mean(X; dims=1)
+        X .-= mean(X; dims = 1)
         nrm = norm(X)
         nrm > 0.0 && (X ./= nrm)
     end
@@ -331,9 +341,11 @@ Start 1 is initialised from classical PCoA; starts `2:n_starts` use seeded
 `Random.Xoshiro(seed)` random configurations. The lowest-stress configuration is returned
 centred and rotated to its principal axes.
 """
-function fit_nmds(D::Union{AbstractMatrix{<:Real},DissimilarityMatrix}; k::Integer=2,
-                  max_iter::Integer=300, n_starts::Integer=20, tol::Real=1e-6,
-                  seed::Integer=1)
+function fit_nmds(
+        D::Union{AbstractMatrix{<:Real}, DissimilarityMatrix}; k::Integer = 2,
+        max_iter::Integer = 300, n_starts::Integer = 20, tol::Real = 1.0e-6,
+        seed::Integer = 1
+    )
     Dm = _as_matrix(D)
     n = size(Dm, 1)
     kk = Int(k)
@@ -361,12 +373,14 @@ function fit_nmds(D::Union{AbstractMatrix{<:Real},DissimilarityMatrix}; k::Integ
     for s in 1:Int(n_starts)
         X0 = if s == 1
             try
-                pc = fit_pcoa(Dm; correction=:none, n_axes=kk)
+                pc = fit_pcoa(Dm; correction = :none, n_axes = kk)
                 if size(pc.coordinates, 2) == kk
                     pc.coordinates
                 else
-                    hcat(pc.coordinates,
-                         randn(rng, n, kk - size(pc.coordinates, 2)) .* 1e-2)
+                    hcat(
+                        pc.coordinates,
+                        randn(rng, n, kk - size(pc.coordinates, 2)) .* 1.0e-2
+                    )
                 end
             catch
                 randn(rng, n, kk)
@@ -374,8 +388,10 @@ function fit_nmds(D::Union{AbstractMatrix{<:Real},DissimilarityMatrix}; k::Integ
         else
             randn(rng, n, kk)
         end
-        X_run, st, conv, iters = _nmds_single_run(Dm, X0, pairs_i, pairs_j, delta,
-                                                  Int(max_iter), Float64(tol))
+        X_run, st, conv, iters = _nmds_single_run(
+            Dm, X0, pairs_i, pairs_j, delta,
+            Int(max_iter), Float64(tol)
+        )
         if st < best_stress
             best_stress = st
             best_X = X_run
@@ -385,9 +401,11 @@ function fit_nmds(D::Union{AbstractMatrix{<:Real},DissimilarityMatrix}; k::Integ
         end
     end
     best_conv ||
-        @warn "NMDS best start ($best_start) did not reach tol=$tol within $max_iter iterations (stress=$(round(best_stress; digits=5)))"
-    return NMDSResult(best_X, best_stress, best_conv, best_iter, Int(n_starts), best_start,
-                      n, kk)
+        @warn "NMDS best start ($best_start) did not reach tol=$tol within $max_iter iterations (stress=$(round(best_stress; digits = 5)))"
+    return NMDSResult(
+        best_X, best_stress, best_conv, best_iter, Int(n_starts), best_start,
+        n, kk
+    )
 end
 
 # ==============================================================================
@@ -410,7 +428,7 @@ struct RDAResult
     r_squared::Float64
     adj_r_squared::Float64
     pseudo_f::Float64
-    p_value::Union{Nothing,Float64}
+    p_value::Union{Nothing, Float64}
     n_perm::Int
     df_constrained::Int
     df_residual::Int
@@ -425,7 +443,7 @@ StatsAPI.nobs(r::RDAResult) = r.n_obs
 StatsAPI.r2(r::RDAResult) = r.r_squared
 StatsAPI.adjr2(r::RDAResult) = r.adj_r_squared
 
-function _orthonormal_basis(X::Matrix{Float64}; rtol::Float64=1e-10)
+function _orthonormal_basis(X::Matrix{Float64}; rtol::Float64 = 1.0e-10)
     F = svd(X)
     isempty(F.S) && return Matrix{Float64}(undef, size(X, 1), 0)
     thresh = rtol * max(size(X, 1), size(X, 2)) * F.S[1]
@@ -445,33 +463,43 @@ Matches `vegan::rda` total, constrained, and unconstrained inertia, Ezekiel adju
 ``R^2_{\\text{adj}}``, and pseudo-``F`` statistic. When `n_perm > 0`, runs a seeded
 (`Random.Xoshiro(seed)`) global permutation test of the constrained axes.
 """
-function fit_rda(Y::AbstractMatrix{<:Real}, X::AbstractMatrix{<:Real}; scale::Bool=false,
-                 n_perm::Integer=0, seed::Integer=1)
+function fit_rda(
+        Y::AbstractMatrix{<:Real}, X::AbstractMatrix{<:Real}; scale::Bool = false,
+        n_perm::Integer = 0, seed::Integer = 1
+    )
     Ym = _check_finite_matrix(Y, :Y)
     Xm = _check_finite_matrix(X, :X)
     n, s = size(Ym)
     size(Xm, 1) == n ||
-        throw(OrdinationError(:rda,
-                              "Y ($n rows) and X ($(size(Xm, 1)) rows) must have equal site counts"))
+        throw(
+        OrdinationError(
+            :rda,
+            "Y ($n rows) and X ($(size(Xm, 1)) rows) must have equal site counts"
+        )
+    )
     n >= 3 || throw(OrdinationError(:rda, "RDA requires at least 3 sites, got $n"))
     Int(n_perm) >= 0 || throw(ArgumentError("n_perm must be >= 0"))
-    Yc = Ym .- mean(Ym; dims=1)
+    Yc = Ym .- mean(Ym; dims = 1)
     if scale
         for j in 1:s
-            sd = std(view(Ym, :, j); corrected=true)
+            sd = std(view(Ym, :, j); corrected = true)
             sd > 0.0 ||
                 throw(OrdinationError(:rda, "response column $j has zero variance"))
             @. Yc[:, j] /= sd
         end
     end
-    Xc = Xm .- mean(Xm; dims=1)
+    Xc = Xm .- mean(Xm; dims = 1)
     Q = _orthonormal_basis(Xc)
     df1 = size(Q, 2)
     df1 >= 1 || throw(OrdinationError(:rda, "environmental matrix X has rank 0"))
     df2 = n - 1 - df1
     df2 >= 1 ||
-        throw(OrdinationError(:rda,
-                              "insufficient residual degrees of freedom (n=$n, rank(X)=$df1)"))
+        throw(
+        OrdinationError(
+            :rda,
+            "insufficient residual degrees of freedom (n=$n, rank(X)=$df1)"
+        )
+    )
     Yhat = Q * (Q' * Yc)
     Yres = Yc .- Yhat
     tot = sum(abs2, Yc) / (n - 1)
@@ -479,12 +507,12 @@ function fit_rda(Y::AbstractMatrix{<:Real}, X::AbstractMatrix{<:Real}; scale::Bo
     unc = sum(abs2, Yres) / (n - 1)
     F_con = svd(Yhat)
     con_eig_all = (F_con.S .^ 2) ./ (n - 1)
-    k_con = min(df1, count(>(1e-12 * max(tot, 1.0)), con_eig_all))
+    k_con = min(df1, count(>(1.0e-12 * max(tot, 1.0)), con_eig_all))
     k_con = max(k_con, 1)
     con_eig = con_eig_all[1:k_con]
     F_unc = svd(Yres)
     unc_eig_all = (F_unc.S .^ 2) ./ (n - 1)
-    unc_eig = filter(>(1e-12 * max(tot, 1.0)), unc_eig_all)
+    unc_eig = filter(>(1.0e-12 * max(tot, 1.0)), unc_eig_all)
     r2_val = tot > 0.0 ? con / tot : 0.0
     adj_r2 = 1.0 - ((n - 1.0) / df2) * (1.0 - r2_val)
     f_obs = unc > 0.0 ? (con / df1) / (unc / df2) : Inf
@@ -517,14 +545,16 @@ function fit_rda(Y::AbstractMatrix{<:Real}, X::AbstractMatrix{<:Real}; scale::Bo
             ss_con = sum(abs2, Q' * Yp)
             ss_unc = max(ss_tot - ss_con, 0.0)
             f_p = ss_unc > 0.0 ? (ss_con / df1) / (ss_unc / df2) : Inf
-            f_p >= f_obs - 1e-12 && (exceed += 1)
+            f_p >= f_obs - 1.0e-12 && (exceed += 1)
         end
         (exceed + 1.0) / (np + 1.0)
     else
         nothing
     end
-    return RDAResult(tot, con, unc, con_eig, unc_eig, r2_val, adj_r2, f_obs, pval,
-                     Int(n_perm), df1, df2, lc_scores, wa_scores, sp_scores, biplot, n)
+    return RDAResult(
+        tot, con, unc, con_eig, unc_eig, r2_val, adj_r2, f_obs, pval,
+        Int(n_perm), df1, df2, lc_scores, wa_scores, sp_scores, biplot, n
+    )
 end
 
 # ==============================================================================
@@ -546,7 +576,7 @@ struct CCAResult
     unconstrained_eigenvalues::Vector{Float64}
     proportion_constrained::Float64
     pseudo_f::Float64
-    p_value::Union{Nothing,Float64}
+    p_value::Union{Nothing, Float64}
     n_perm::Int
     df_constrained::Int
     df_residual::Int
@@ -570,21 +600,27 @@ on a nonnegative site × species abundance matrix `Y` constrained by environment
 Matches `vegan::cca` total chi-square inertia, constrained and unconstrained eigenvalues,
 and global pseudo-``F`` statistic.
 """
-function fit_cca(Y::AbstractMatrix{<:Real}, X::AbstractMatrix{<:Real}; n_perm::Integer=0,
-                 seed::Integer=1)
+function fit_cca(
+        Y::AbstractMatrix{<:Real}, X::AbstractMatrix{<:Real}; n_perm::Integer = 0,
+        seed::Integer = 1
+    )
     Ym = _check_abundance_matrix(Y, :Y)
     Xm = _check_finite_matrix(X, :X)
     n, s = size(Ym)
     size(Xm, 1) == n ||
-        throw(OrdinationError(:cca,
-                              "Y ($n rows) and X ($(size(Xm, 1)) rows) must have equal site counts"))
+        throw(
+        OrdinationError(
+            :cca,
+            "Y ($n rows) and X ($(size(Xm, 1)) rows) must have equal site counts"
+        )
+    )
     n >= 3 || throw(OrdinationError(:cca, "CCA requires at least 3 sites, got $n"))
     Int(n_perm) >= 0 || throw(ArgumentError("n_perm must be >= 0"))
     tot_y = sum(Ym)
     tot_y > 0.0 ||
         throw(OrdinationError(:cca, "community matrix Y has zero total abundance"))
-    row_s = vec(sum(Ym; dims=2))
-    col_s = vec(sum(Ym; dims=1))
+    row_s = vec(sum(Ym; dims = 2))
+    col_s = vec(sum(Ym; dims = 1))
     all(>(0.0), row_s) ||
         throw(OrdinationError(:cca, "all sites in Y must have positive total abundance"))
     all(>(0.0), col_s) ||
@@ -608,8 +644,12 @@ function fit_cca(Y::AbstractMatrix{<:Real}, X::AbstractMatrix{<:Real}; n_perm::I
     df1 >= 1 || throw(OrdinationError(:cca, "weighted environmental matrix X has rank 0"))
     df2 = n - 1 - df1
     df2 >= 1 ||
-        throw(OrdinationError(:cca,
-                              "insufficient residual degrees of freedom (n=$n, rank(X)=$df1)"))
+        throw(
+        OrdinationError(
+            :cca,
+            "insufficient residual degrees of freedom (n=$n, rank(X)=$df1)"
+        )
+    )
     Qhat = Ux * (Ux' * Qbar)
     Qres = Qbar .- Qhat
     tot = sum(abs2, Qbar)
@@ -617,11 +657,11 @@ function fit_cca(Y::AbstractMatrix{<:Real}, X::AbstractMatrix{<:Real}; n_perm::I
     unc = sum(abs2, Qres)
     F_con = svd(Qhat)
     con_eig_all = F_con.S .^ 2
-    k_con = min(df1, count(>(1e-12 * max(tot, 1.0)), con_eig_all))
+    k_con = min(df1, count(>(1.0e-12 * max(tot, 1.0)), con_eig_all))
     k_con = max(k_con, 1)
     con_eig = con_eig_all[1:k_con]
     F_unc = svd(Qres)
-    unc_eig = filter(>(1e-12 * max(tot, 1.0)), F_unc.S .^ 2)
+    unc_eig = filter(>(1.0e-12 * max(tot, 1.0)), F_unc.S .^ 2)
     prop = tot > 0.0 ? con / tot : 0.0
     f_obs = unc > 0.0 ? (con / df1) / (unc / df2) : Inf
     # Site LC, site WA, and species scores (ter Braak 1986 scaling 1)
@@ -653,14 +693,16 @@ function fit_cca(Y::AbstractMatrix{<:Real}, X::AbstractMatrix{<:Real}; n_perm::I
             ss_con = sum(abs2, Uxp' * Qbar)
             ss_unc = max(tot - ss_con, 0.0)
             f_p = ss_unc > 0.0 ? (ss_con / df1) / (ss_unc / df2) : Inf
-            f_p >= f_obs - 1e-12 && (exceed += 1)
+            f_p >= f_obs - 1.0e-12 && (exceed += 1)
         end
         (exceed + 1.0) / (np + 1.0)
     else
         nothing
     end
-    return CCAResult(tot, con, unc, con_eig, unc_eig, prop, f_obs, pval, Int(n_perm), df1,
-                     df2, lc_scores, wa_scores, sp_scores, biplot, n)
+    return CCAResult(
+        tot, con, unc, con_eig, unc_eig, prop, f_obs, pval, Int(n_perm), df1,
+        df2, lc_scores, wa_scores, sp_scores, biplot, n
+    )
 end
 
 # ==============================================================================
@@ -720,32 +762,46 @@ Uses exact Gower double-centring ``G = -\\frac{1}{2} H D^{\\circ 2} H`` and seed
 `Random.Xoshiro(seed)` permutations, matching `vegan::adonis2` ``SS``, ``R^2``, and
 pseudo-``F`` identically.
 """
-function permanova(D::Union{AbstractMatrix{<:Real},DissimilarityMatrix},
-                   groups_or_X::Union{AbstractVector,AbstractMatrix{<:Real}};
-                   n_perm::Integer=999, seed::Integer=1)
+function permanova(
+        D::Union{AbstractMatrix{<:Real}, DissimilarityMatrix},
+        groups_or_X::Union{AbstractVector, AbstractMatrix{<:Real}};
+        n_perm::Integer = 999, seed::Integer = 1
+    )
     Dm = _as_matrix(D)
     n = size(Dm, 1)
     Int(n_perm) >= 0 || throw(ArgumentError("n_perm must be >= 0"))
     Xm = if groups_or_X isa AbstractVector
         length(groups_or_X) == n ||
-            throw(OrdinationError(:permanova,
-                                  "groups length ($(length(groups_or_X))) must match D size ($n)"))
+            throw(
+            OrdinationError(
+                :permanova,
+                "groups length ($(length(groups_or_X))) must match D size ($n)"
+            )
+        )
         _design_from_groups(groups_or_X)
     else
         M = _check_finite_matrix(groups_or_X, :X)
         size(M, 1) == n ||
-            throw(OrdinationError(:permanova,
-                                  "design matrix rows ($(size(M, 1))) must match D size ($n)"))
+            throw(
+            OrdinationError(
+                :permanova,
+                "design matrix rows ($(size(M, 1))) must match D size ($n)"
+            )
+        )
         M
     end
-    Xc = Xm .- mean(Xm; dims=1)
+    Xc = Xm .- mean(Xm; dims = 1)
     Q = _orthonormal_basis(Xc)
     df1 = size(Q, 2)
     df1 >= 1 || throw(OrdinationError(:permanova, "predictor matrix has rank 0"))
     df2 = n - 1 - df1
     df2 >= 1 ||
-        throw(OrdinationError(:permanova,
-                              "insufficient residual degrees of freedom (n=$n, df_model=$df1)"))
+        throw(
+        OrdinationError(
+            :permanova,
+            "insufficient residual degrees of freedom (n=$n, df_model=$df1)"
+        )
+    )
     G = _gower_center(-0.5 .* (Dm .^ 2))
     ss_tot = tr(G)
     ss_mod = tr(Q' * G * Q)
@@ -767,10 +823,12 @@ function permanova(D::Union{AbstractMatrix{<:Real},DissimilarityMatrix},
             ss_m = dot(Qp, GQ)
             ss_r = ss_tot - ss_m
             f_p = ss_r > 0.0 ? (ss_m / df1) / (ss_r / df2) : Inf
-            f_p >= f_obs - 1e-12 && (exceed += 1)
+            f_p >= f_obs - 1.0e-12 && (exceed += 1)
         end
         (exceed + 1.0) / (np + 1.0)
     end
-    return PermanovaResult(df1, df2, n - 1, ss_mod, ss_res, ss_tot, r2_val, f_obs, pval,
-                           np, n)
+    return PermanovaResult(
+        df1, df2, n - 1, ss_mod, ss_res, ss_tot, r2_val, f_obs, pval,
+        np, n
+    )
 end

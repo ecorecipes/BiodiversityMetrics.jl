@@ -11,8 +11,12 @@ function _extract_trait_columns(traits)
     if traits isa AbstractMatrix
         n, p = size(traits)
         (n >= 1 && p >= 1) ||
-            throw(CommunityDomainError(:traits, size(traits),
-                                       "trait matrix must be non-empty"))
+            throw(
+            CommunityDomainError(
+                :traits, size(traits),
+                "trait matrix must be non-empty"
+            )
+        )
         cols = Vector{Vector{Any}}(undef, p)
         names = Symbol[Symbol("trait_", j) for j in 1:p]
         for j in 1:p
@@ -69,9 +73,11 @@ values (`missing` or `NaN`), matching `FD::gowdis`.
 `Tables.jl` table. `trait_types` optionally specifies a vector of symbols per column from
 `(:continuous, :binary, :asymmetric_binary, :categorical, :ordinal)`.
 """
-function gower_distance(traits; weights::Union{Nothing,AbstractVector{<:Real}}=nothing,
-                        trait_types::Union{Nothing,AbstractVector{Symbol}}=nothing,
-                        labels=nothing)
+function gower_distance(
+        traits; weights::Union{Nothing, AbstractVector{<:Real}} = nothing,
+        trait_types::Union{Nothing, AbstractVector{Symbol}} = nothing,
+        labels = nothing
+    )
     cols, _, n = _extract_trait_columns(traits)
     p = length(cols)
     lbls = _clean_labels(labels, n, "sp_")
@@ -180,12 +186,12 @@ function gower_distance(traits; weights::Union{Nothing,AbstractVector{<:Real}}=n
                     den += wk
                 else
                     denom_o = (ord_rmax[k] - ord_rmin[k]) -
-                              0.5 * (ord_tmax[k] - 1.0) - 0.5 * (ord_tmin[k] - 1.0)
+                        0.5 * (ord_tmax[k] - 1.0) - 0.5 * (ord_tmin[k] - 1.0)
                     if denom_o > 0.0
                         ti = ord_t_counts[k][i]
                         tj = ord_t_counts[k][j]
                         dij = (abs(ri - rj) - 0.5 * (ti - 1.0) - 0.5 * (tj - 1.0)) /
-                              denom_o
+                            denom_o
                         num += wk * clamp(1.0 - dij, 0.0, 1.0)
                     else
                         num += wk
@@ -221,7 +227,7 @@ function _make_facet(pts::Matrix{Float64}, verts::Vector{Int}, interior::Vector{
             E[r, c] = pts[vr, c] - pts[v1, c]
         end
     end
-    F = svd(E; full=true)
+    F = svd(E; full = true)
     # Last column of V spans the exact 1D nullspace orthogonal to all d - 1 edge vectors
     nrm = Vector{Float64}(F.V[:, d])
     b = -sum(nrm[c] * pts[v1, c] for c in 1:d)
@@ -235,13 +241,13 @@ end
 
 function _convex_hull_2d(pts::Matrix{Float64})
     n = size(pts, 1)
-    idx = sort(1:n; by=i -> (pts[i, 1], pts[i, 2]))
+    idx = sort(1:n; by = i -> (pts[i, 1], pts[i, 2]))
     # Remove near-duplicates
     uniq = Int[idx[1]]
     for k in 2:n
         i = idx[k]
         p = uniq[end]
-        if hypot(pts[i, 1] - pts[p, 1], pts[i, 2] - pts[p, 2]) > 1e-12
+        if hypot(pts[i, 1] - pts[p, 1], pts[i, 2] - pts[p, 2]) > 1.0e-12
             push!(uniq, i)
         end
     end
@@ -252,8 +258,8 @@ function _convex_hull_2d(pts::Matrix{Float64})
             a = lower[end - 1]
             b = lower[end]
             cross2 = (pts[b, 1] - pts[a, 1]) * (pts[i, 2] - pts[a, 2]) -
-                     (pts[b, 2] - pts[a, 2]) * (pts[i, 1] - pts[a, 1])
-            cross2 <= 1e-12 ? pop!(lower) : break
+                (pts[b, 2] - pts[a, 2]) * (pts[i, 1] - pts[a, 1])
+            cross2 <= 1.0e-12 ? pop!(lower) : break
         end
         push!(lower, i)
     end
@@ -263,8 +269,8 @@ function _convex_hull_2d(pts::Matrix{Float64})
             a = upper[end - 1]
             b = upper[end]
             cross2 = (pts[b, 1] - pts[a, 1]) * (pts[i, 2] - pts[a, 2]) -
-                     (pts[b, 2] - pts[a, 2]) * (pts[i, 1] - pts[a, 1])
-            cross2 <= 1e-12 ? pop!(upper) : break
+                (pts[b, 2] - pts[a, 2]) * (pts[i, 1] - pts[a, 1])
+            cross2 <= 1.0e-12 ? pop!(upper) : break
         end
         push!(upper, i)
     end
@@ -307,7 +313,7 @@ function _convex_hull_nd(pts::Matrix{Float64})
                 best_i = i
             end
         end
-        (best_i == 0 || best_dist <= 1e-11) && return 0.0, Int[]
+        (best_i == 0 || best_dist <= 1.0e-11) && return 0.0, Int[]
         push!(simplex, best_i)
         vec_new = vec(pts[best_i, :]) .- origin
         for b in axes(basis, 2)
@@ -331,7 +337,7 @@ function _convex_hull_nd(pts::Matrix{Float64})
     end
     # Order remaining points farthest from centroid first for numerical stability
     rem = Int[i for i in 1:n if !(i in simplex)]
-    sort!(rem; by=i -> norm(vec(pts[i, :]) .- interior), rev=true)
+    sort!(rem; by = i -> norm(vec(pts[i, :]) .- interior), rev = true)
     # Beneath-beyond incremental insertion
     for p in rem
         visible_idx = Int[]
@@ -340,11 +346,11 @@ function _convex_hull_nd(pts::Matrix{Float64})
             @inbounds for c in 1:d
                 val += f.normal[c] * pts[p, c]
             end
-            val > 1e-11 && push!(visible_idx, fi)
+            val > 1.0e-11 && push!(visible_idx, fi)
         end
         isempty(visible_idx) && continue
         # Count (d - 1)-ridges across visible facets; horizon ridges appear once
-        ridge_counts = Dict{Vector{Int},Int}()
+        ridge_counts = Dict{Vector{Int}, Int}()
         for fi in visible_idx
             fv = facets[fi].verts
             for skip in 1:d
@@ -397,13 +403,13 @@ function convex_hull_volume(points::AbstractMatrix{<:Real})
         hi_i = argmax(view(P, :, 1))
         vol = P[hi_i, 1] - P[lo_i, 1]
         verts = lo_i == hi_i ? Int[lo_i] : sort!(Int[lo_i, hi_i])
-        return (; volume=vol, vertices=verts)
+        return (; volume = vol, vertices = verts)
     elseif d == 2
         vol, verts = _convex_hull_2d(P)
-        return (; volume=vol, vertices=verts)
+        return (; volume = vol, vertices = verts)
     else
         vol, verts = _convex_hull_nd(P)
-        return (; volume=vol, vertices=verts)
+        return (; volume = vol, vertices = verts)
     end
 end
 
@@ -421,7 +427,7 @@ function _prim_mst(D::Matrix{Float64})
         min_edge[j] = D[1, j]
         parent[j] = 1
     end
-    edges = Tuple{Int,Int,Float64}[]
+    edges = Tuple{Int, Int, Float64}[]
     sizehint!(edges, n - 1)
     for _ in 1:(n - 1)
         u = 0
@@ -460,9 +466,11 @@ dissimilarity matrix `D` (`Matrix` or [`DissimilarityMatrix`](@ref)):
 - `convention = :half_squared` (`ade4::divc` / `FD::dbFD` Euclidean trait convention):
   ``Q = \\frac{1}{2} \\sum_{i,j} p_i p_j d_{ij}^2``.
 """
-function rao_q(abundances::AbstractVector{<:Real},
-               D::Union{AbstractMatrix{<:Real},DissimilarityMatrix};
-               convention::Symbol=:linear)
+function rao_q(
+        abundances::AbstractVector{<:Real},
+        D::Union{AbstractMatrix{<:Real}, DissimilarityMatrix};
+        convention::Symbol = :linear
+    )
     convention in (:linear, :half_squared) ||
         throw(ArgumentError("convention must be :linear or :half_squared; got :$convention"))
     x = _check_nonneg_vector(abundances, :abundances)
@@ -500,9 +508,11 @@ function rao_q(abundances::AbstractVector{<:Real},
     end
 end
 
-function rao_q(comm::AbstractMatrix{<:Real},
-               D::Union{AbstractMatrix{<:Real},DissimilarityMatrix};
-               convention::Symbol=:linear)
+function rao_q(
+        comm::AbstractMatrix{<:Real},
+        D::Union{AbstractMatrix{<:Real}, DissimilarityMatrix};
+        convention::Symbol = :linear
+    )
     M = _check_abundance_matrix(comm, :comm)
     Dm = _as_matrix(D)
     return Float64[rao_q(view(M, i, :), Dm; convention) for i in axes(M, 1)]
@@ -522,33 +532,41 @@ weighted mean pairwise distance ``Q = \\sum_{i,j} p_i p_j d_{ij}``).
 Algebraically, ``{}^q FD(\\tau) = {}^q D^{Z(\\tau)}(p)`` under the Leinster–Cobbold linear
 similarity kernel ``Z_{ij}(\\tau) = \\max(0, 1 - d_{ij} / \\tau)``.
 """
-function functional_hill_number(abundances::AbstractVector{<:Real},
-                                D::Union{AbstractMatrix{<:Real},DissimilarityMatrix},
-                                q::Real=1.0; tau::Union{Nothing,Real}=nothing)
+function functional_hill_number(
+        abundances::AbstractVector{<:Real},
+        D::Union{AbstractMatrix{<:Real}, DissimilarityMatrix},
+        q::Real = 1.0; tau::Union{Nothing, Real} = nothing
+    )
     x = _check_nonneg_vector(abundances, :abundances)
     Dm = _as_matrix(D)
     _check_order_q(q)
     length(x) == size(Dm, 1) ||
-        throw(CommunityDomainError(:D, size(Dm),
-                                   "D must match species count ($(length(x)))"))
+        throw(
+        CommunityDomainError(
+            :D, size(Dm),
+            "D must match species count ($(length(x)))"
+        )
+    )
     tot = sum(x)
     tot == 0.0 && return 0.0
     t_val = if tau === nothing
-        rao_q(x, Dm; convention=:linear)
+        rao_q(x, Dm; convention = :linear)
     else
         tf = Float64(tau)
         (isfinite(tf) && tf >= 0.0) ||
             throw(CommunityDomainError(:tau, tau, "tau must be finite and >= 0"))
         tf
     end
-    t_val <= 1e-15 && return 1.0
-    Z = similarity_from_distance(Dm; scale=t_val, transform=:linear)
+    t_val <= 1.0e-15 && return 1.0
+    Z = similarity_from_distance(Dm; scale = t_val, transform = :linear)
     return leinster_cobbold_diversity(x, Z, q)
 end
 
-function functional_hill_number(comm::AbstractMatrix{<:Real},
-                                D::Union{AbstractMatrix{<:Real},DissimilarityMatrix},
-                                q::Real=1.0; tau::Union{Nothing,Real}=nothing)
+function functional_hill_number(
+        comm::AbstractMatrix{<:Real},
+        D::Union{AbstractMatrix{<:Real}, DissimilarityMatrix},
+        q::Real = 1.0; tau::Union{Nothing, Real} = nothing
+    )
     M = _check_abundance_matrix(comm, :comm)
     Dm = _as_matrix(D)
     return Float64[functional_hill_number(view(M, i, :), Dm, q; tau) for i in axes(M, 1)]
@@ -586,7 +604,7 @@ struct FunctionalDiversityResult
     fdiv::Vector{Float64}
     fdis::Vector{Float64}
     rao_q::Vector{Float64}
-    cwm::Union{Nothing,Matrix{Float64}}
+    cwm::Union{Nothing, Matrix{Float64}}
     n_axes::Int
     rao_convention::Symbol
 end
@@ -611,34 +629,48 @@ Set `rao_convention = :half_squared` to match `FD::dbFD`'s `ade4::divc` conventi
 (``\\frac{1}{2}\\sum p_i p_j d_{ij}^2``), or leave the default `:linear`
 (``\\sum p_i p_j d_{ij}``).
 """
-function functional_diversity(comm::AbstractMatrix{<:Real}, traits_or_dist;
-                              stand::Bool=true, stand_fric::Bool=false,
-                              pcoa_axes::Union{Nothing,Integer}=nothing,
-                              correction::Symbol=:lingoes,
-                              rao_convention::Symbol=:linear, labels=nothing)
+function functional_diversity(
+        comm::AbstractMatrix{<:Real}, traits_or_dist;
+        stand::Bool = true, stand_fric::Bool = false,
+        pcoa_axes::Union{Nothing, Integer} = nothing,
+        correction::Symbol = :lingoes,
+        rao_convention::Symbol = :linear, labels = nothing
+    )
     M = _check_abundance_matrix(comm, :comm)
     N, S = size(M)
     lbls = _clean_labels(labels, N, "site_")
     coords, D_sp, cwm_mat = if traits_or_dist isa DissimilarityMatrix
         Dm = traits_or_dist.values
         size(Dm, 1) == S ||
-            throw(CommunityDomainError(:traits_or_dist, size(Dm),
-                                       "dissimilarity matrix must have size ($S, $S)"))
-        pc = fit_pcoa(Dm; correction, n_axes=pcoa_axes)
+            throw(
+            CommunityDomainError(
+                :traits_or_dist, size(Dm),
+                "dissimilarity matrix must have size ($S, $S)"
+            )
+        )
+        pc = fit_pcoa(Dm; correction, n_axes = pcoa_axes)
         (pc.coordinates, Dm, nothing)
     elseif traits_or_dist isa AbstractMatrix{<:Real}
         T = _check_finite_matrix(traits_or_dist, :traits)
         size(T, 1) == S ||
-            throw(CommunityDomainError(:traits, size(T),
-                                       "trait matrix rows ($(size(T, 1))) must match species count ($S)"))
+            throw(
+            CommunityDomainError(
+                :traits, size(T),
+                "trait matrix rows ($(size(T, 1))) must match species count ($S)"
+            )
+        )
         T_use = copy(T)
         if stand
             for j in axes(T_use, 2)
                 mu = mean(view(T_use, :, j))
-                sd = std(view(T_use, :, j); corrected=true)
+                sd = std(view(T_use, :, j); corrected = true)
                 sd > 0.0 ||
-                    throw(CommunityDomainError(:traits, j,
-                                               "trait column $j has zero variance and cannot be standardised"))
+                    throw(
+                    CommunityDomainError(
+                        :traits, j,
+                        "trait column $j has zero variance and cannot be standardised"
+                    )
+                )
                 @. T_use[:, j] = (T_use[:, j] - mu) / sd
             end
         end
@@ -657,7 +689,7 @@ function functional_diversity(comm::AbstractMatrix{<:Real}, traits_or_dist;
             end
         end
         if pcoa_axes !== nothing && Int(pcoa_axes) < size(T_use, 2)
-            pc = fit_pcoa(D_euc; correction=:none, n_axes=pcoa_axes)
+            pc = fit_pcoa(D_euc; correction = :none, n_axes = pcoa_axes)
             (pc.coordinates, D_euc, cwm)
         else
             (T_use, D_euc, cwm)
@@ -666,9 +698,13 @@ function functional_diversity(comm::AbstractMatrix{<:Real}, traits_or_dist;
         # Support mixed-trait NamedTuple / Tables via gower_distance automatically
         Dg = gower_distance(traits_or_dist)
         size(Dg.values, 1) == S ||
-            throw(CommunityDomainError(:traits_or_dist, size(Dg.values),
-                                       "trait table rows must match species count ($S)"))
-        pc = fit_pcoa(Dg; correction, n_axes=pcoa_axes)
+            throw(
+            CommunityDomainError(
+                :traits_or_dist, size(Dg.values),
+                "trait table rows must match species count ($S)"
+            )
+        )
+        pc = fit_pcoa(Dg; correction, n_axes = pcoa_axes)
         (pc.coordinates, Dg.values, nothing)
     end
     d = size(coords, 2)
@@ -706,7 +742,7 @@ function functional_diversity(comm::AbstractMatrix{<:Real}, traits_or_dist;
             fdis_val += p_sub[a] * sqrt(dist_c)
         end
         fdis[i] = fdis_val
-        rq[i] = rao_q(row, D_sp; convention=rao_convention)
+        rq[i] = rao_q(row, D_sp; convention = rao_convention)
         # FEve (Villéger et al. 2008): Prim MST on present species Euclidean trait coords
         if sk >= 3
             D_sub = _pairwise_euclidean(X_sub)
@@ -727,9 +763,9 @@ function functional_diversity(comm::AbstractMatrix{<:Real}, traits_or_dist;
             hull = convex_hull_volume(X_sub)
             if hull.volume > 0.0 && !isempty(hull.vertices)
                 fric[i] = stand_fric && global_fric > 0.0 ? hull.volume / global_fric :
-                          hull.volume
+                    hull.volume
                 # FDiv around unweighted centroid of convex-hull vertices
-                gv = vec(mean(X_sub[hull.vertices, :]; dims=1))
+                gv = vec(mean(X_sub[hull.vertices, :]; dims = 1))
                 dG = Float64[norm(vec(X_sub[a, :]) .- gv) for a in 1:sk]
                 dG_bar = mean(dG)
                 delta_d = sum(p_sub[a] * (dG[a] - dG_bar) for a in 1:sk)
@@ -739,6 +775,8 @@ function functional_diversity(comm::AbstractMatrix{<:Real}, traits_or_dist;
             end
         end
     end
-    return FunctionalDiversityResult(lbls, rich, fric, feve, fdiv, fdis, rq, cwm_mat, d,
-                                     rao_convention)
+    return FunctionalDiversityResult(
+        lbls, rich, fric, feve, fdiv, fdis, rq, cwm_mat, d,
+        rao_convention
+    )
 end

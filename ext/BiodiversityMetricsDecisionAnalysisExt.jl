@@ -10,7 +10,7 @@ module BiodiversityMetricsDecisionAnalysisExt
 
 using BiodiversityMetrics: CommunityDomainError, CommunityScenarioProblem
 using DecisionAnalysis: DecisionAnalysis, DecisionProblem, OutcomeTable, SampleBelief,
-                        outcomes, payoff_table
+    outcomes, payoff_table
 using EcologicalInterfaces: AbstractUtility
 
 """
@@ -27,7 +27,7 @@ or a custom callable via `metric = :custom` with `fn`.
 """
 struct BiodiversityUtility{F} <: AbstractUtility
     metric::Symbol
-    weights::Union{Nothing,Vector{Pair{Symbol,Float64}}}
+    weights::Union{Nothing, Vector{Pair{Symbol, Float64}}}
     fn::F
     scale::Float64
 end
@@ -36,18 +36,34 @@ function (u::BiodiversityUtility)(o::NamedTuple)
     if u.metric === :custom
         return u.scale * Float64(u.fn(o))
     elseif u.metric === :weighted
+        weights = u.weights
+        weights === nothing &&
+            throw(
+            CommunityDomainError(
+                :weights, nothing,
+                "weighted BiodiversityUtility requires weights"
+            )
+        )
         acc = 0.0
-        for (k, w) in u.weights
+        for (k, w) in weights
             haskey(o, k) ||
-                throw(CommunityDomainError(:outcome, k,
-                                           "outcome tuple missing required metric :$k (available: $(keys(o)))"))
+                throw(
+                CommunityDomainError(
+                    :outcome, k,
+                    "outcome tuple missing required metric :$k (available: $(keys(o)))"
+                )
+            )
             acc += w * Float64(o[k])
         end
         return u.scale * acc
     else
         haskey(o, u.metric) ||
-            throw(CommunityDomainError(:outcome, u.metric,
-                                       "outcome tuple missing metric :$(u.metric) (available: $(keys(o)))"))
+            throw(
+            CommunityDomainError(
+                :outcome, u.metric,
+                "outcome tuple missing metric :$(u.metric) (available: $(keys(o)))"
+            )
+        )
         return u.scale * Float64(o[u.metric])
     end
 end
@@ -59,8 +75,10 @@ function Base.show(io::IO, u::BiodiversityUtility)
     return nothing
 end
 
-function _biodiversity_utility(metric::Symbol=:hill_q1; weights=nothing, fn=nothing,
-                               scale::Real=1.0)
+function _biodiversity_utility(
+        metric::Symbol = :hill_q1; weights = nothing, fn = nothing,
+        scale::Real = 1.0
+    )
     sc = Float64(scale)
     (isfinite(sc) && sc > 0.0) ||
         throw(CommunityDomainError(:scale, scale, "utility scale must be finite and > 0"))
@@ -71,7 +89,7 @@ function _biodiversity_utility(metric::Symbol=:hill_q1; weights=nothing, fn=noth
     elseif metric === :weighted
         weights === nothing &&
             throw(ArgumentError("metric = :weighted requires keyword argument `weights`"))
-        pairs_vec = Pair{Symbol,Float64}[]
+        pairs_vec = Pair{Symbol, Float64}[]
         for (k, v) in pairs(weights)
             fv = Float64(v)
             isfinite(fv) ||
@@ -98,11 +116,13 @@ function _normalize_actions(actions)
     end
 end
 
-function _biodiversity_decision_problem(prob::CommunityScenarioProblem, actions;
-                                        draws=nothing,
-                                        utility::AbstractUtility=_biodiversity_utility(:hill_q1),
-                                        replicates::Integer=1, seed::Integer=1,
-                                        baseline=nothing, feasible=nothing)
+function _biodiversity_decision_problem(
+        prob::CommunityScenarioProblem, actions;
+        draws = nothing,
+        utility::AbstractUtility = _biodiversity_utility(:hill_q1),
+        replicates::Integer = 1, seed::Integer = 1,
+        baseline = nothing, feasible = nothing
+    )
     act_pairs = _normalize_actions(actions)
     belief = if draws === nothing
         SampleBelief([prob.parameters])
@@ -111,11 +131,13 @@ function _biodiversity_decision_problem(prob::CommunityScenarioProblem, actions;
     else
         SampleBelief(draws)
     end
-    tbl = outcomes(prob, act_pairs, belief; replicates=Int(replicates), seed=Int(seed),
-                   on_error=:throw)
+    tbl = outcomes(
+        prob, act_pairs, belief; replicates = Int(replicates), seed = Int(seed),
+        on_error = :throw
+    )
     payoff = payoff_table(tbl, utility)
     base_sym = baseline === nothing ? first(payoff.actions) : Symbol(baseline)
-    return DecisionProblem(payoff, SampleBelief(tbl); feasible, baseline=base_sym)
+    return DecisionProblem(payoff, SampleBelief(tbl); feasible, baseline = base_sym)
 end
 
 end # module BiodiversityMetricsDecisionAnalysisExt
