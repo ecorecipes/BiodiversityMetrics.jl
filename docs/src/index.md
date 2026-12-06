@@ -25,9 +25,21 @@ quantification for the `ecorecipes` Julia ecosystem (Julia 1.13+):
 - **Conservation indicators**: Living Planet Index (Collen et al. 2009; McRae et al. 2017),
   IUCN Red List v3.1 quantitative Criteria A & B with EOO/AOO calculators, and Scholes &
   Biggs (2005) Biodiversity Intactness Index.
+- **Contested-concept diagnostics & dark diversity** (Newman & Peres-Neto 2026):
+  species-weighting contribution curves ([`species_contributions`](@ref)), Hill-profile
+  crossings and Hardy–Littlewood–Pólya majorisation ([`profile_crossings`](@ref),
+  [`lorenz_dominates`](@ref), [`profile_dominates`](@ref)), Lande (1996) additive versus
+  Jost (2007) multiplicative and Baselga beta partitioning
+  ([`additive_alpha_beta_gamma`](@ref), [`compare_partitioning`](@ref)), Beals and
+  Carmona–Pärtel (2021) hypergeometric dark diversity ([`dark_diversity`](@ref),
+  [`community_completeness`](@ref), [`shortfall_vs_dark_diversity`](@ref)), and pluralistic
+  multi-facet dashboards ([`biodiversity_dashboard`](@ref)).
 - **Ecosystem integration**: implements `EcologicalInterfaces`, `StatsAPI`, and `Tables.jl`,
-  with optional weak-dependency extensions for `ResilienceCore.jl`, `DecisionAnalysis.jl`,
-  and `EcologicalDistributionModels.jl`.
+  with optional weak-dependency extensions for `ResilienceCore.jl`, `DecisionAnalysis.jl`
+  ([`biodiversity_decision_problem`](@ref), [`biodiversity_conception_suite`](@ref)),
+  `EcologicalDistributionModels.jl` ([`community_diversity_map`](@ref),
+  [`beta_diversity_from_sdm`](@ref), [`dark_diversity_from_sdm`](@ref)), and
+  `ModelProvenance.jl` ([`biodiversity_commitment_ledger`](@ref)).
 
 ## Quick start
 

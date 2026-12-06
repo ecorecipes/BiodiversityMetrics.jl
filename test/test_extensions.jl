@@ -1,10 +1,16 @@
-using DecisionAnalysis: DecisionAnalysis, DecisionProblem, MaxExpectedUtility,
-    SampleAverage, SampleBelief, decide, evpi, first_choice
+using DecisionAnalysis: DecisionAnalysis, ConceptionAdmissible, ConceptionAudit,
+    ConceptionGuardrailAudit, ConceptionMinimaxRegret, ConceptionSet, DecisionProblem,
+    FiniteBelief, MaxExpectedUtility, RepresentationalCurvatureReport, SampleAverage,
+    SampleBelief, conception_audit, conception_guardrail_audit, decide, evpi, first_choice,
+    representational_curvature_audit
 using EcologicalDistributionModels: EnvironmentalGrid, SpatialPrediction
+using ModelProvenance: CommitmentLedger, VALID_CONTESTATION_DIMENSIONS,
+    annotate_consequential_commitments, commitment_summary, dimension_counts, layer_counts,
+    render_commitments_markdown, verify_commitments
 using ResilienceCore: ResilienceCore, CoarseningBound, ModelLedger, coarsening_bound,
     derivation_events, derivation_ledger, total_error_bound
 
-@testset "Weak-dependency extensions (ResilienceCore, DecisionAnalysis, EcologicalDistributionModels)" begin
+@testset "Weak-dependency extensions (ResilienceCore, DecisionAnalysis, EcologicalDistributionModels, ModelProvenance)" begin
     # --- 1. BiodiversityMetricsResilienceCoreExt ---
     cnt = [40, 22, 14, 8, 5, 3, 2, 2, 1, 1, 1, 1]
     re = rarefaction_extrapolation(cnt; sizes = [20, 50, 100, 150], qs = [0.0, 1.0, 2.0])
@@ -96,6 +102,70 @@ using ResilienceCore: ResilienceCore, CoarseningBound, ModelLedger, coarsening_b
     @test evpi(dp) >= -1.0e-12
     @test evpi(dp, SampleAverage()).value >= -1.0e-12
 
+    # ConceptionSet suite & dual epistemic-normative decision auditing
+    suite = biodiversity_conception_suite(
+        prob,
+        [
+            :status_quo => no_intervention,
+            :restore => :restore,
+            :intensify => :intensify,
+        ];
+        draws, q_orders = [0.0, 0.5, 1.0, 2.0], include_representations = true,
+        include_facets = true, seed = 7,
+        extra_utilities = (; weighted_combo = biodiversity_utility(:weighted; weights = (; hill_q1 = 0.5, faith_pd = 0.5)))
+    )
+    @test suite isa ConceptionSet
+    @test haskey(suite, :hill_q0) && haskey(suite, :hill_q0_5) &&
+        haskey(suite, :hill_q1) && haskey(suite, :hill_q2)
+    @test haskey(suite, :shannon_entropy) && haskey(suite, :gini_simpson)
+    @test haskey(suite, :faith_pd) && haskey(suite, :fdis) && haskey(suite, :beta_q1)
+    @test haskey(suite, :weighted_combo)
+    @test suite.layers[findfirst(==(:shannon_entropy), suite.names)] === :representational
+    @test suite.layers[findfirst(==(:hill_q1), suite.names)] === :substantive
+
+    sb = SampleBelief(draws)
+    aud = conception_audit(suite, sb; baseline = :status_quo)
+    @test aud isa ConceptionAudit
+    @test 0.0 <= aud.post_info_consensus_prob <= 1.0
+    @test aud.post_info_consensus_prob + aud.residual_normative_conflict ≈ 1.0 atol = 1.0e-12
+    @test !isempty(decide(suite, sb, ConceptionAdmissible()).chosen)
+    @test !isempty(decide(suite, sb, ConceptionMinimaxRegret()).chosen)
+
+    gaud = conception_guardrail_audit(
+        suite, FiniteBelief(sb); primary = :hill_q1, min_retention = 0.85, alpha = 0.8
+    )
+    @test gaud isa ConceptionGuardrailAudit
+
+    # Representational curvature audit: H vs exp(H) = ^1 D under uncertainty can flip optimal choice!
+    curv_prob = CommunityScenarioProblem(
+        [10.0 10.0 10.0 10.0],
+        (; state = 1);
+        action_effect = (M, θ, act) -> begin
+            if act === :safe_moderate
+                # H = log(4) = 1.3863 in both states -> ^1 D = 4.0
+                [25.0 25.0 25.0 25.0 0.0 0.0 0.0 0.0 0.0 0.0]
+            else
+                # Boom/bust: S=10 even in boom (H = log(10) = 2.3026, ^1 D = 10) vs S=1 in bust (H = 0, ^1 D = 1)
+                # E[H] = 1.1513 < 1.3863 (safe wins on Shannon H), while E[^1 D] = 5.5 > 4.0 (risky wins on Hill ^1 D)!
+                θ.state == 1 ? fill(10.0, 1, 10) : [100.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0]
+            end
+        end
+    )
+    curv_draws = (; state = [1, 2])
+    curv_suite = biodiversity_conception_suite(
+        curv_prob, [:safe_moderate => :safe_moderate, :risky_boom => :risky_boom];
+        draws = curv_draws, q_orders = [1.0], include_representations = true,
+        include_facets = false
+    )
+    curv_rep = representational_curvature_audit(
+        curv_suite[:shannon_entropy],
+        FiniteBelief(curv_suite.states, [0.5, 0.5]),
+        (; shannon_H = identity, hill_expH = exp)
+    )
+    @test curv_rep isa RepresentationalCurvatureReport
+    @test curv_rep.action_flipped
+    @test curv_rep.optimal_actions == [:safe_moderate, :risky_boom]
+
     # --- 3. BiodiversityMetricsEDMExt ---
     xs = collect(1.0:4.0)
     ys = collect(1.0:4.0)
@@ -120,6 +190,60 @@ using ResilienceCore: ResilienceCore, CoarseningBound, ModelLedger, coarsening_b
     )
     @test size(b_sdm.pairwise.total) == (10, 10)
     @test b_sdm.multisite.turnover + b_sdm.multisite.nestedness ≈ b_sdm.multisite.total atol = 1.0e-12
+
+    # SDM-based dark diversity (matrix suitability and SpatialPrediction stack)
+    obs_mat = [1.0 0.0 1.0; 0.0 1.0 0.0; 1.0 1.0 1.0]
+    suit_mat = [0.8 0.7 0.9; 0.6 0.85 0.3; 0.9 0.8 0.75]
+    dd_sdm_fix = dark_diversity_from_sdm(obs_mat, suit_mat; threshold = 0.5)
+    @test dd_sdm_fix isa DarkDiversityResult
+    @test dd_sdm_fix.method === :sdm && dd_sdm_fix.threshold === :fixed
+    @test dd_sdm_fix.dark_richness == [1.0, 1.0, 0.0]
+    @test dd_sdm_fix.observed_richness == [2, 1, 3]
+    @test dd_sdm_fix.completeness[3] == Inf
+
+    dd_sdm_prob = dark_diversity_from_sdm(obs_mat, suit_mat; threshold = :probabilistic)
+    @test dd_sdm_prob.dark_richness ≈ [0.7, 0.9, 0.0] atol = 1.0e-12
+
+    obs_cells = zeros(Float64, 16, 3)
+    obs_cells[:, 1] .= 1.0
+    dd_sdm_sp = dark_diversity_from_sdm(obs_cells, preds; threshold = 0.5)
+    @test size(dd_sdm_sp.site_pool_prob) == (16, 3)
+    @test all(==(0.0), dd_sdm_sp.dark_prob[:, 1])
+    @test all(>=(1.0), dd_sdm_sp.dark_richness)
+
+    obs_sub = [1.0 0.0 0.0; 0.0 1.0 0.0]
+    dd_sdm_idx = dark_diversity_from_sdm(
+        obs_sub, preds; threshold = 0.5, cell_indices = [(1, 1), (4, 4)]
+    )
+    @test size(dd_sdm_idx.site_pool_prob) == (2, 3)
+
+    # --- 4. BiodiversityMetricsModelProvenanceExt ---
+    ledger = biodiversity_commitment_ledger(;
+        model_name = "Grassland Reserve Prioritisation",
+        q_chosen = "q = 1 (exponential Shannon)",
+        partitioning = "multiplicative (Jost 2007)",
+        dimension = "taxonomic + phylogenetic + functional",
+        dark_diversity_included = true,
+        temporal_baseline = "present observed assemblage",
+        citations = ["NewmanPeresNeto2026", "Jost2007"]
+    )
+    @test ledger isa CommitmentLedger
+    summ = verify_commitments(ledger; require_alternatives = true, require_citations = true)
+    @test summ.n_commitments == 10
+    lc = layer_counts(ledger)
+    @test lc[:substantive] == 6 && lc[:representational] == 3 && lc[:technical] == 1
+    dc = dimension_counts(ledger)
+    for dim in VALID_CONTESTATION_DIMENSIONS
+        @test dc[dim] >= 1
+    end
+    md_box4 = render_commitments_markdown(ledger)
+    @test occursin("Grassland Reserve Prioritisation", md_box4)
+    @test occursin("Substantive Commitments", md_box4)
+
+    # Automatic consequentiality annotation from ConceptionAudit
+    annotated = biodiversity_commitment_ledger(; audit = aud)
+    @test annotated isa CommitmentLedger
+    @test commitment_summary(annotated).n_unknown_consequential < summ.n_unknown_consequential
 
     # Plain-text show smoke tests (<= 80 chars check / non-empty)
     for obj in (

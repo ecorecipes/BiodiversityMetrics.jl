@@ -70,8 +70,8 @@ end
     MissingBiodiversityExtensionError(operation, package, detail="")
 
 Thrown when an optional weak-dependency bridge (`DecisionAnalysis`,
-`EcologicalDistributionModels`, or `ResilienceCore`) is called before the corresponding
-package has been loaded with `using`.
+`EcologicalDistributionModels`, `ModelProvenance`, or `ResilienceCore`) is called before
+the corresponding package has been loaded with `using`.
 """
 struct MissingBiodiversityExtensionError <: BiodiversityError
     operation::Symbol

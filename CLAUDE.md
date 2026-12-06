@@ -12,19 +12,23 @@ analysis, and conservation status indicators for the `ecorecipes` Julia 1.13 eco
 libraries (`LinearAlgebra`, `Logging`, `Random`, `Statistics`), and the zero-dependency
 `EcologicalInterfaces.jl`.
 
-Three optional weak-dependency extensions bridge into sibling `ecorecipes` packages
+Four optional weak-dependency extensions bridge into sibling `ecorecipes` packages
 without adding hard dependencies or precompilation method overwrites:
 
 - `ext/BiodiversityMetricsResilienceCoreExt.jl` (`ResilienceCore`): `derivation_events` /
   `derivation_ledger` across biodiversity results plus `coarsening_bound` emitting
   `CoarseningBound` TV fidelity certificates from sample-coverage deficits ``1 - \hat{C}(n)``.
 - `ext/BiodiversityMetricsDecisionAnalysisExt.jl` (`DecisionAnalysis`): `BiodiversityUtility
-  <: EcologicalInterfaces.AbstractUtility` (`biodiversity_utility`) and
-  `biodiversity_decision_problem` connecting `CommunityScenarioProblem` into
-  `DecisionAnalysis.DecisionProblem`.
+  <: EcologicalInterfaces.AbstractUtility` (`biodiversity_utility`),
+  `biodiversity_decision_problem`, and `biodiversity_conception_suite` (`ConceptionSet`)
+  connecting `CommunityScenarioProblem` into `DecisionAnalysis.jl`.
 - `ext/BiodiversityMetricsEDMExt.jl` (`EcologicalDistributionModels`):
-  `community_diversity_map` (`SpatialDiversityMap`) and `beta_diversity_from_sdm` computing
-  alpha/beta/gamma diversity maps directly from stacked `SpatialPrediction` rasters.
+  `community_diversity_map` (`SpatialDiversityMap`), `beta_diversity_from_sdm`, and
+  `dark_diversity_from_sdm` computing spatial diversity and dark-diversity surfaces directly
+  from stacked `SpatialPrediction` rasters or suitability matrices.
+- `ext/BiodiversityMetricsModelProvenanceExt.jl` (`ModelProvenance`):
+  `biodiversity_commitment_ledger` constructing verified `CommitmentLedger` Box 4
+  normative/conceptual disclosures across Newman & Peres-Neto (2026) Table 4 dimensions.
 
 A companion `CategoricalBiodiversityMetrics.jl` can lift Leinster (2021) magnitude of
 enriched categories, Jost's chain rule, and phylogenetic subtree inclusions functorially
@@ -70,12 +74,18 @@ without modifying this core (see `docs/src/categorical.md`).
   Godoy & Levine (2014) Modern Coexistence Theory.
 - `src/indicators.jl`: Living Planet Index, IUCN Red List Criteria A & B (v3.1), EOO/AOO,
   and Scholes & Biggs (2005) Biodiversity Intactness Index.
+- `src/dark_diversity.jl`: Beals (1984) and Carmona & Pärtel (2021) hypergeometric dark
+  diversity, Pärtel et al. (2013) community completeness, and epistemic shortfall vs.
+  normative dark diversity separation.
+- `src/contested.jl`: species-weighting contribution curves, Hill-profile crossings and
+  Hardy–Littlewood–Pólya majorisation dominance, Lande (1996) additive vs. Jost (2007)
+  multiplicative partitioning comparison, and pluralistic `BiodiversityDashboard`.
 - `src/interfaces.jl`: `CommunityScenarioProblem`, `EcologicalInterfaces` verbs,
   extension stubs, `Tables.jl` row access, and plain-text `Base.show`.
-- `ext/`: weak-dependency extensions for `ResilienceCore`, `DecisionAnalysis`, and
-  `EcologicalDistributionModels`.
-- `vignettes/`: three executed published-study Quarto vignettes rendered once to `.md`,
-  `.html`, and `.pdf` and synced to `docs/src/tutorials/`.
+- `ext/`: weak-dependency extensions for `ResilienceCore`, `DecisionAnalysis`,
+  `EcologicalDistributionModels`, and `ModelProvenance`.
+- `vignettes/`: four executed Quarto vignettes rendered once to `.md`, `.html`, and `.pdf`
+  and synced to `docs/src/tutorials/`.
 - `validation/` & `test/fixtures/validation/`: cross-language R/Python validation scripts
   and provenance-stamped JSON fixtures read by pure-Julia `test/test_validation.jl`.
 

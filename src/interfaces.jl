@@ -103,6 +103,7 @@ function EcologicalInterfaces.outcome(prob::CommunityScenarioProblem, sol::Named
     h1 = hill_number(pooled, 1.0)
     h2 = hill_number(pooled, 2.0)
     sh = shannon_entropy(pooled)
+    gs = simpson_index(pooled; kind = :gini_simpson)
     tot_ab = sum(pooled)
     abg = if all(>(0.0), vec(sum(M; dims = 2)))
         alpha_beta_gamma(M, 1.0; weights = :equal)
@@ -113,8 +114,8 @@ function EcologicalInterfaces.outcome(prob::CommunityScenarioProblem, sol::Named
     b1 = abg === nothing ? 1.0 : abg.beta
     g1 = abg === nothing ? h1 : abg.gamma
     base = (;
-        hill_q0 = h0, hill_q1 = h1, hill_q2 = h2, shannon = sh, total_abundance = tot_ab,
-        alpha_q1 = a1, beta_q1 = b1, gamma_q1 = g1,
+        hill_q0 = h0, hill_q1 = h1, hill_q2 = h2, shannon = sh, gini_simpson = gs,
+        total_abundance = tot_ab, alpha_q1 = a1, beta_q1 = b1, gamma_q1 = g1,
     )
     if prob.tree !== nothing && prob.traits !== nothing
         pd_val = faith_pd(pooled, prob.tree)
@@ -198,10 +199,10 @@ end
     biodiversity_utility(metric::Symbol=:hill_q1; kwargs...)
 
 Construct a `BiodiversityUtility <: EcologicalInterfaces.AbstractUtility` wrapping a
-biodiversity objective (`:hill_q0`, `:hill_q1`, `:hill_q2`, `:faith_pd`, `:fdis`,
-`:rao_q`, `:alpha_q1`, `:gamma_q1`, `:lpi`, `:bii`, or `:weighted` with `weights`) for
-`DecisionAnalysis.jl`. Requires `using DecisionAnalysis` (extension
-`BiodiversityMetricsDecisionAnalysisExt`).
+biodiversity objective (`:hill_q0`, `:hill_q1`, `:hill_q2`, `:shannon`, `:gini_simpson`,
+`:faith_pd`, `:fdis`, `:rao_q`, `:alpha_q1`, `:beta_q1`, `:gamma_q1`, `:lpi`, `:bii`, or
+`:weighted` with `weights`, or `:custom` with `fn`) for `DecisionAnalysis.jl`. Requires
+`using DecisionAnalysis` (extension `BiodiversityMetricsDecisionAnalysisExt`).
 """
 function biodiversity_utility(metric::Symbol = :hill_q1; kwargs...)
     ext = Base.get_extension(BiodiversityMetrics, :BiodiversityMetricsDecisionAnalysisExt)
@@ -215,8 +216,14 @@ end
 
 Build a `DecisionAnalysis.DecisionProblem` directly from a [`CommunityScenarioProblem`](@ref),
 candidate management `actions`, a `SampleBelief` (or parameter draw table `draws`), and a
-biodiversity utility (default `biodiversity_utility(:hill_q1)`). Requires
-`using DecisionAnalysis` (extension `BiodiversityMetricsDecisionAnalysisExt`).
+single scalar biodiversity utility.
+
+The default utility is `biodiversity_utility(:hill_q1)` (exponential Shannon entropy,
+Hill order ``q = 1``), which represents one specific rare-versus-common species weighting
+commitment. To audit whether recommended actions or value of information change across rival
+substantive weightings, representational scales, and biological facets, use
+[`biodiversity_conception_suite`](@ref) instead. Requires `using DecisionAnalysis`
+(extension `BiodiversityMetricsDecisionAnalysisExt`).
 """
 function biodiversity_decision_problem(prob::CommunityScenarioProblem, actions; kwargs...)
     ext = Base.get_extension(BiodiversityMetrics, :BiodiversityMetricsDecisionAnalysisExt)
@@ -228,6 +235,38 @@ function biodiversity_decision_problem(prob::CommunityScenarioProblem, actions; 
         )
     )
     return ext._biodiversity_decision_problem(prob, actions; kwargs...)
+end
+
+"""
+    biodiversity_conception_suite(prob::CommunityScenarioProblem, actions;
+                                  draws=nothing, q_orders=[0.0, 1.0, 2.0],
+                                  include_representations=true,
+                                  include_facets=true, replicates=1, seed=1,
+                                  extra_utilities=nothing)
+
+Build a `DecisionAnalysis.ConceptionSet` evaluating a [`CommunityScenarioProblem`](@ref)
+simultaneously across rival substantive weightings (`:hill_q0`, `:hill_q1`, `:hill_q2`, or
+any custom `q_orders`), representational scale transforms (`:shannon_entropy` vs. `:hill_q1`,
+`:gini_simpson` vs. `:hill_q2` when `include_representations = true`), and optional
+multi-facet objectives (`:faith_pd` when `prob.tree !== nothing`, `:fdis` when
+`prob.traits !== nothing`, and `:beta_q1` for multi-site communities when
+`include_facets = true`), plus any user-supplied `extra_utilities`.
+
+Enables dual epistemic–normative decision auditing (`conception_audit`,
+`ConceptionAdmissible`, `ConceptionMinimaxRegret`, `conception_guardrail_audit`) in
+`DecisionAnalysis.jl` without re-simulating the community model. Requires
+`using DecisionAnalysis` (extension `BiodiversityMetricsDecisionAnalysisExt`).
+"""
+function biodiversity_conception_suite(prob::CommunityScenarioProblem, actions; kwargs...)
+    ext = Base.get_extension(BiodiversityMetrics, :BiodiversityMetricsDecisionAnalysisExt)
+    ext === nothing &&
+        throw(
+        MissingBiodiversityExtensionError(
+            :biodiversity_conception_suite,
+            :DecisionAnalysis
+        )
+    )
+    return ext._biodiversity_conception_suite(prob, actions; kwargs...)
 end
 
 """
@@ -268,6 +307,60 @@ function beta_diversity_from_sdm(preds; kwargs...)
         )
     )
     return ext._beta_diversity_from_sdm(preds; kwargs...)
+end
+
+"""
+    dark_diversity_from_sdm(observed_comm, habitat_suitability; threshold=0.5, kwargs...)
+        -> DarkDiversityResult
+
+Combine an observed site × species occupancy or abundance matrix `observed_comm` with
+species distribution model habitat-suitability predictions (`habitat_suitability` as either
+a matching site × species probability matrix in `[0, 1]` or a vector of
+`EcologicalDistributionModels.SpatialPrediction` surfaces) to estimate SDM-based
+[`DarkDiversityResult`](@ref) and community completeness.
+
+Pass a scalar `threshold ∈ [0, 1]` (default `0.5`) to count locally absent species whose
+predicted suitability meets or exceeds `threshold`, or `threshold = :probabilistic` to sum
+absent suitabilities as expected dark richness. Requires
+`using EcologicalDistributionModels` (extension `BiodiversityMetricsEDMExt`).
+"""
+function dark_diversity_from_sdm(observed_comm, habitat_suitability; kwargs...)
+    ext = Base.get_extension(BiodiversityMetrics, :BiodiversityMetricsEDMExt)
+    ext === nothing &&
+        throw(
+        MissingBiodiversityExtensionError(
+            :dark_diversity_from_sdm,
+            :EcologicalDistributionModels
+        )
+    )
+    return ext._dark_diversity_from_sdm(observed_comm, habitat_suitability; kwargs...)
+end
+
+"""
+    biodiversity_commitment_ledger(; model_name="Biodiversity Assessment",
+                                   q_chosen="q = 1 (exponential Shannon)",
+                                   partitioning="multiplicative (Jost 2007)",
+                                   dimension="taxonomic",
+                                   dark_diversity_included=false,
+                                   temporal_baseline="present observed assemblage",
+                                   citations=["NewmanPeresNeto2026"], kwargs...)
+
+Construct and verify a `ModelProvenance.CommitmentLedger` documenting the substantive,
+representational, and technical conceptual commitments of a biodiversity assessment across
+all contestation dimensions of Newman & Peres-Neto (2026, *Ecological Monographs*, Table 4
+and Box 4). Requires `using ModelProvenance` (extension
+`BiodiversityMetricsModelProvenanceExt`).
+"""
+function biodiversity_commitment_ledger(; kwargs...)
+    ext = Base.get_extension(BiodiversityMetrics, :BiodiversityMetricsModelProvenanceExt)
+    ext === nothing &&
+        throw(
+        MissingBiodiversityExtensionError(
+            :biodiversity_commitment_ledger,
+            :ModelProvenance
+        )
+    )
+    return ext._biodiversity_commitment_ledger(; kwargs...)
 end
 
 # ==============================================================================
@@ -385,6 +478,198 @@ function Tables.rows(r::LoreauHectorResult)
             delta_ry = r.delta_ry[i],
         ) for i in 1:(r.n_species)
     ]
+end
+
+Tables.istable(::Type{DarkDiversityResult}) = true
+Tables.rowaccess(::Type{DarkDiversityResult}) = true
+function Tables.rows(r::DarkDiversityResult)
+    return [
+        (;
+            site = i,
+            observed_richness = r.observed_richness[i],
+            dark_richness = r.dark_richness[i],
+            completeness = r.completeness[i],
+            method = r.method,
+            threshold = r.threshold,
+        ) for i in eachindex(r.observed_richness)
+    ]
+end
+
+Tables.istable(::Type{ShortfallVsDarkResult}) = true
+Tables.rowaccess(::Type{ShortfallVsDarkResult}) = true
+function Tables.rows(r::ShortfallVsDarkResult)
+    return [
+        (;
+            site = i,
+            observed_richness = r.observed_richness_site[i],
+            chao1_undetected = r.chao1_undetected_site[i],
+            coverage_deficit = r.coverage_deficit_site[i],
+            dark_richness = r.dark_richness_site[i],
+            completeness = r.completeness_site[i],
+        ) for i in eachindex(r.observed_richness_site)
+    ]
+end
+
+Tables.istable(::Type{SpeciesContributionProfile}) = true
+Tables.rowaccess(::Type{SpeciesContributionProfile}) = true
+function Tables.rows(r::SpeciesContributionProfile)
+    return [
+        (;
+            rank = k,
+            species_index = r.species_indices[k],
+            relative_abundance = r.relative_abundances[k],
+            contribution = r.contributions[k],
+            cumulative_proportion = r.cumulative_proportion[k],
+        ) for k in eachindex(r.species_indices)
+    ]
+end
+
+Tables.istable(::Type{ProfileCrossingResult}) = true
+Tables.rowaccess(::Type{ProfileCrossingResult}) = true
+function Tables.rows(r::ProfileCrossingResult)
+    return [
+        (;
+            q = r.q_grid[k],
+            profile_a = r.profile_a[k],
+            profile_b = r.profile_b[k],
+            difference = r.profile_a[k] - r.profile_b[k],
+        ) for k in eachindex(r.q_grid)
+    ]
+end
+
+Tables.istable(::Type{PartitionComparison}) = true
+Tables.rowaccess(::Type{PartitionComparison}) = true
+function Tables.rows(r::PartitionComparison)
+    rows = NamedTuple[
+        (;
+            framework = :lande_additive,
+            metric = r.additive.metric,
+            alpha = r.additive.alpha,
+            beta = r.additive.beta,
+            gamma = r.additive.gamma,
+            beta_share = r.additive_beta_share,
+        ),
+        (;
+            framework = :jost_multiplicative,
+            metric = :hill,
+            alpha = r.multiplicative.alpha,
+            beta = r.multiplicative.beta,
+            gamma = r.multiplicative.gamma,
+            beta_share = r.multiplicative_beta_fraction,
+        ),
+        (;
+            framework = :jurasinski_differentiation,
+            metric = r.q == 0.0 ? :sorensen : :bray_curtis,
+            alpha = NaN,
+            beta = r.jurasinski_differentiation_beta,
+            gamma = NaN,
+            beta_share = r.jurasinski_differentiation_beta,
+        ),
+    ]
+    bs = r.baselga_sorensen
+    if bs !== nothing
+        push!(
+            rows,
+            (;
+                framework = :baselga_sorensen,
+                metric = :sorensen,
+                alpha = NaN,
+                beta = bs.total,
+                gamma = NaN,
+                beta_share = bs.total > 0.0 ? bs.turnover / bs.total : NaN,
+            )
+        )
+    end
+    bb = r.baselga_bray_curtis
+    if bb !== nothing
+        push!(
+            rows,
+            (;
+                framework = :baselga_bray_curtis,
+                metric = :bray_curtis,
+                alpha = NaN,
+                beta = bb.total,
+                gamma = NaN,
+                beta_share = bb.total > 0.0 ? bb.turnover / bb.total : NaN,
+            )
+        )
+    end
+    return rows
+end
+
+function _q_col_sym(prefix::AbstractString, q::Float64)
+    if isinf(q)
+        return Symbol(prefix, "Inf")
+    elseif isinteger(q)
+        return Symbol(prefix, Int(round(q)))
+    else
+        return Symbol(prefix, replace(string(q), "." => "_"))
+    end
+end
+
+Tables.istable(::Type{BiodiversityDashboard}) = true
+Tables.rowaccess(::Type{BiodiversityDashboard}) = true
+function Tables.rows(d::BiodiversityDashboard)
+    n_sites = length(d.site_names)
+    nq = length(d.q_orders)
+    hill_names = Symbol[_q_col_sym("hill_q", q) for q in d.q_orders]
+    fd = d.functional
+    fh = d.functional_hill
+    pd = d.phylogenetic_pd
+    ph = d.phylogenetic_hill
+    dd = d.dark_diversity
+
+    col_syms = Symbol[:site]
+    append!(col_syms, hill_names)
+    if dd !== nothing
+        push!(col_syms, :dark_richness, :completeness)
+    end
+    if fd !== nothing
+        push!(col_syms, :fric, :feve, :fdiv, :fdis, :rao_q)
+        if fh !== nothing
+            for q in d.q_orders
+                push!(col_syms, _q_col_sym("func_hill_q", q))
+            end
+        end
+    end
+    if pd !== nothing
+        push!(col_syms, :faith_pd)
+        if ph !== nothing
+            for q in d.q_orders
+                push!(col_syms, _q_col_sym("phylo_hill_q", q))
+            end
+        end
+    end
+
+    col_tuple = Tuple(col_syms)
+    out = Vector{NamedTuple}(undef, n_sites)
+    for i in 1:n_sites
+        vals = Any[d.site_names[i]]
+        for j in 1:nq
+            push!(vals, d.site_hill[i, j])
+        end
+        if dd !== nothing
+            push!(vals, dd.dark_richness[i], dd.completeness[i])
+        end
+        if fd !== nothing
+            push!(vals, fd.fric[i], fd.feve[i], fd.fdiv[i], fd.fdis[i], fd.rao_q[i])
+            if fh !== nothing
+                for j in 1:nq
+                    push!(vals, fh[i, j])
+                end
+            end
+        end
+        if pd !== nothing
+            push!(vals, pd[i])
+            if ph !== nothing
+                for j in 1:nq
+                    push!(vals, ph[i, j])
+                end
+            end
+        end
+        out[i] = NamedTuple{col_tuple}(Tuple(vals))
+    end
+    return out
 end
 
 # ==============================================================================
@@ -592,6 +877,126 @@ function Base.show(io::IO, ::MIME"text/plain", r::BIIResult)
     println(
         io, "BIIResult (BII = ", _fmt_num(r.bii), ", ", length(r.group_labels),
         " groups x ", length(r.landuse_labels), " land uses, capped=", r.capped, ")"
+    )
+    return nothing
+end
+
+function Base.show(io::IO, ::MIME"text/plain", r::DarkDiversityResult)
+    n_sites, n_sp = size(r.site_pool_prob)
+    println(
+        io, "DarkDiversityResult (:", r.method, ", threshold=:", r.threshold, ", ",
+        n_sites, " sites x ", n_sp, " species):"
+    )
+    show_n = min(n_sites, 8)
+    rows = [
+        String[
+            string(i), string(r.observed_richness[i]),
+            _fmt_num(r.dark_richness[i]; digits = 3),
+            _fmt_num(r.completeness[i]; digits = 3),
+        ] for i in 1:show_n
+    ]
+    _print_aligned_table(io, ["site", "observed", "dark", "completeness"], rows)
+    n_sites > show_n && println(io, "\n  ... (", n_sites - show_n, " more sites)")
+    return nothing
+end
+
+function Base.show(io::IO, ::MIME"text/plain", r::ShortfallVsDarkResult)
+    n_sites = length(r.observed_richness_site)
+    println(
+        io, "ShortfallVsDarkResult (:", r.method, ", ", n_sites,
+        " sites, S_gamma = ", r.observed_richness_gamma, "):"
+    )
+    println(
+        io, "  epistemic (mean Chao1 undet.) = ", _fmt_num(r.mean_epistemic_undetected; digits = 3),
+        ", regional Chao2 undet. = ", _fmt_num(r.chao2_undetected_gamma; digits = 3)
+    )
+    println(
+        io, "  normative (mean dark richness) = ", _fmt_num(r.mean_dark_richness; digits = 3),
+        ", ratio = ", _fmt_num(r.epistemic_vs_normative_ratio; digits = 3)
+    )
+    return nothing
+end
+
+function Base.show(io::IO, ::MIME"text/plain", r::SpeciesContributionProfile)
+    println(
+        io, "SpeciesContributionProfile (:", r.metric, ", q = ", _fmt_num(r.q; digits = 3),
+        ", S = ", length(r.species_indices), "):"
+    )
+    println(
+        io, "  total = ", _fmt_num(r.total_value),
+        ", rarity_half_share = ", _fmt_num(r.rarity_half_share)
+    )
+    return nothing
+end
+
+function Base.show(io::IO, ::MIME"text/plain", r::ProfileCrossingResult)
+    println(
+        io, "ProfileCrossingResult ([", _fmt_num(r.q_grid[1]; digits = 2), ", ",
+        _fmt_num(r.q_grid[end]; digits = 2), "], ", length(r.q_crossings), " crossing(s)):"
+    )
+    println(
+        io, "  low_q = :", r.dominant_low_q, ", high_q = :", r.dominant_high_q,
+        ", strictly_dominates = :", r.strictly_dominates
+    )
+    if !isempty(r.q_crossings)
+        println(
+            io, "  q* = [",
+            join((_fmt_num(qc; digits = 4) for qc in r.q_crossings), ", "), "]"
+        )
+    end
+    return nothing
+end
+
+function Base.show(io::IO, ::MIME"text/plain", r::AdditivePartitionResult)
+    println(
+        io, "AdditivePartitionResult (:", r.metric, ", q = ", _fmt_num(r.q; digits = 3),
+        ", ", length(r.site_alpha), " sites):"
+    )
+    println(
+        io, "  alpha = ", _fmt_num(r.alpha), ", beta = ", _fmt_num(r.beta),
+        ", gamma = ", _fmt_num(r.gamma), " (beta share = ", _fmt_num(r.beta_share), ")"
+    )
+    return nothing
+end
+
+function Base.show(io::IO, ::MIME"text/plain", r::PartitionComparison)
+    println(io, "PartitionComparison (q = ", _fmt_num(r.q; digits = 3), "):")
+    println(
+        io, "  Lande additive (:", r.additive.metric, "): alpha = ",
+        _fmt_num(r.additive.alpha), ", beta = ", _fmt_num(r.additive.beta),
+        ", gamma = ", _fmt_num(r.additive.gamma), " (share ", _fmt_num(r.additive_beta_share), ")"
+    )
+    println(
+        io, "  Jost multiplicative: alpha = ", _fmt_num(r.multiplicative.alpha),
+        ", beta = ", _fmt_num(r.multiplicative.beta), ", gamma = ",
+        _fmt_num(r.multiplicative.gamma), " (frac ",
+        _fmt_num(r.multiplicative_beta_fraction), ")"
+    )
+    println(
+        io, "  Jurasinski diff. beta = ", _fmt_num(r.jurasinski_differentiation_beta)
+    )
+    bs = r.baselga_sorensen
+    if bs !== nothing
+        println(
+            io, "  Baselga multisite (:sorensen): total = ", _fmt_num(bs.total),
+            " (turn ", _fmt_num(bs.turnover), " + nest ", _fmt_num(bs.nestedness), ")"
+        )
+    end
+    return nothing
+end
+
+function Base.show(io::IO, ::MIME"text/plain", d::BiodiversityDashboard)
+    facets = String["taxonomic"]
+    d.functional !== nothing && push!(facets, "functional")
+    d.phylogenetic_pd !== nothing && push!(facets, "phylogenetic")
+    d.dark_diversity !== nothing && push!(facets, "dark_diversity")
+    println(
+        io, "BiodiversityDashboard (", length(d.site_names), " sites x ",
+        length(d.species_names), " species; facets: ", join(facets, ", "), ")"
+    )
+    println(
+        io, "  gamma Hill (q=", join((_fmt_num(q; digits = 2) for q in d.q_orders), ","),
+        "): [", join((_fmt_num(v; digits = 3) for v in d.gamma_hill), ", "), "]"
     )
     return nothing
 end

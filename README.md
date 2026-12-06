@@ -35,9 +35,17 @@ analysis, and conservation status indicators for the `ecorecipes` Julia ecosyste
 - **Conservation indicators**: Living Planet Index (unweighted & diversity-weighted with
   stratified bootstrap CIs), IUCN Red List v3.1 quantitative Criteria A & B with EOO/AOO
   calculators, and Scholes & Biggs (2005) Biodiversity Intactness Index.
+- **Contested-concept diagnostics & dark diversity** (Newman & Peres-Neto 2026):
+  `species_contributions` rarity-weighting curves, `profile_crossings` / `lorenz_dominates`
+  / `profile_dominates` Hill-profile crossing and majorisation tests, Lande (1996)
+  `additive_alpha_beta_gamma` and `compare_partitioning`, Beals & Carmona–Pärtel (2021)
+  hypergeometric `dark_diversity`, `community_completeness`, `shortfall_vs_dark_diversity`,
+  and pluralistic `biodiversity_dashboard`.
 - **Ecosystem integration**: implements `EcologicalInterfaces`, `StatsAPI`, and `Tables.jl`,
-  with optional weak-dependency extensions for `ResilienceCore.jl`, `DecisionAnalysis.jl`,
-  and `EcologicalDistributionModels.jl`.
+  with optional weak-dependency extensions for `ResilienceCore.jl`, `DecisionAnalysis.jl`
+  (`biodiversity_decision_problem`, `biodiversity_conception_suite`),
+  `EcologicalDistributionModels.jl` (`community_diversity_map`, `beta_diversity_from_sdm`,
+  `dark_diversity_from_sdm`), and `ModelProvenance.jl` (`biodiversity_commitment_ledger`).
 
 ## Quick example
 

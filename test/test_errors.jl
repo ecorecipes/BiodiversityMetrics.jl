@@ -14,8 +14,19 @@
                 no_intervention,
         ]
     )
+    @test_throws MissingBiodiversityExtensionError biodiversity_conception_suite(
+        prob,
+        [
+            :base =>
+                no_intervention,
+        ]
+    )
     @test_throws MissingBiodiversityExtensionError community_diversity_map(Any[])
     @test_throws MissingBiodiversityExtensionError beta_diversity_from_sdm(Any[])
+    @test_throws MissingBiodiversityExtensionError dark_diversity_from_sdm(
+        [1.0 0.0], [0.8 0.6]
+    )
+    @test_throws MissingBiodiversityExtensionError biodiversity_commitment_ledger()
 
     # showerror formatting
     for err in (

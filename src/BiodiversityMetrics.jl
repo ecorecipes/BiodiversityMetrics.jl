@@ -33,13 +33,22 @@ Provides:
   et al. 2017), [`iucn_criterion_a`](@ref), [`iucn_criterion_b`](@ref),
   [`extent_of_occurrence`](@ref), [`area_of_occupancy`](@ref), and
   [`biodiversity_intactness_index`](@ref) (Scholes & Biggs 2005).
+- **Contested-concept diagnostics & dark diversity** (Newman & Peres-Neto 2026):
+  [`species_contributions`](@ref), [`profile_crossings`](@ref), [`lorenz_dominates`](@ref),
+  [`profile_dominates`](@ref), [`additive_alpha_beta_gamma`](@ref),
+  [`compare_partitioning`](@ref), [`dark_diversity`](@ref) (`:beals`, `:hypergeometric`),
+  [`community_completeness`](@ref), [`shortfall_vs_dark_diversity`](@ref), and
+  [`biodiversity_dashboard`](@ref).
 - **Ecosystem bridges**: `EcologicalInterfaces` verbs, `Tables.jl` row access, and optional
-  weak-dependency extensions for `ResilienceCore.jl`, `DecisionAnalysis.jl`, and
-  `EcologicalDistributionModels.jl`.
+  weak-dependency extensions for `ResilienceCore.jl`, `DecisionAnalysis.jl`
+  ([`biodiversity_decision_problem`](@ref), [`biodiversity_conception_suite`](@ref)),
+  `EcologicalDistributionModels.jl` ([`community_diversity_map`](@ref),
+  [`beta_diversity_from_sdm`](@ref), [`dark_diversity_from_sdm`](@ref)), and
+  `ModelProvenance.jl` ([`biodiversity_commitment_ledger`](@ref)).
 """
 module BiodiversityMetrics
 
-using Distributions: Normal, quantile
+using Distributions: Normal, cdf, quantile
 using EcologicalInterfaces: EcologicalInterfaces, NoIntervention, apply_action,
     draw_weights, no_intervention, outcome, parameter_draws,
     simulate, with_parameters
@@ -90,9 +99,20 @@ export LivingPlanetIndexResult, living_planet_index, IUCNAssessment, iucn_criter
     iucn_criterion_b, extent_of_occurrence, area_of_occupancy, BIIResult,
     biodiversity_intactness_index
 
+# Dark diversity & sampling shortfall separation
+export DarkDiversityResult, dark_diversity, community_completeness,
+    ShortfallVsDarkResult, shortfall_vs_dark_diversity
+
+# Contested-concept diagnostics, partitioning comparison, and pluralistic dashboard
+export SpeciesContributionProfile, species_contributions, ProfileCrossingResult,
+    profile_crossings, lorenz_dominates, profile_dominates, AdditivePartitionResult,
+    additive_alpha_beta_gamma, PartitionComparison, compare_partitioning,
+    BiodiversityDashboard, biodiversity_dashboard
+
 # Ecosystem interfaces & weak-dependency extension hooks
 export CommunityScenarioProblem, biodiversity_utility, biodiversity_decision_problem,
-    community_diversity_map, beta_diversity_from_sdm
+    biodiversity_conception_suite, community_diversity_map, beta_diversity_from_sdm,
+    dark_diversity_from_sdm, biodiversity_commitment_ledger
 
 include("errors.jl")
 include("utils.jl")
@@ -103,6 +123,8 @@ include("functional.jl")
 include("phylogenetic.jl")
 include("bef_coexistence.jl")
 include("indicators.jl")
+include("dark_diversity.jl")
+include("contested.jl")
 include("interfaces.jl")
 
 end # module BiodiversityMetrics

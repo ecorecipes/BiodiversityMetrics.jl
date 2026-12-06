@@ -391,4 +391,76 @@
         Float64.(inp["bii"]["richness"])
     )
     @test abs(bii_res.bii - pyref["indicators"]["bii"]) < 1.0e-12
+
+    # --- 7. Contested-concept & dark diversity CRAN R parity (vegan::beals, vegan::adipart, hillR) ---
+    cref = JSON.parsefile(joinpath(fixdir, "r_contested_reference.json"))
+    comm_sp = rows_to_mat(cref["comm_sparse"])
+    for (tag, mat) in (("comm8", comm8), ("sparse", comm_sp), ("spider", sp_ab))
+        br = cref["beals"][tag]
+        dd_excl = dark_diversity(mat; method = :beals, include_self = false)
+        dd_incl = dark_diversity(mat; method = :beals, include_self = true)
+        @test maximum(abs.(dd_excl.site_pool_prob .- rows_to_mat(br["beals_excl"]))) < 1.0e-11
+        @test maximum(abs.(dd_incl.site_pool_prob .- rows_to_mat(br["beals_incl"]))) < 1.0e-11
+        @test maximum(abs.(dd_excl.dark_prob .- rows_to_mat(br["dark_prob_excl"]))) < 1.0e-11
+        @test maximum(abs.(dd_excl.dark_richness .- Float64.(br["dark_richness_prob"]))) < 1.0e-11
+        dd_m = dark_diversity(mat; method = :beals, threshold = :mean, include_self = false)
+        dd_q = dark_diversity(
+            mat; method = :beals, threshold = :quantile, q_prob = 0.05, include_self = false
+        )
+        @test maximum(abs.(dd_m.dark_richness .- Float64.(br["dark_richness_mean"]))) < 1.0e-12
+        @test maximum(abs.(dd_q.dark_richness .- Float64.(br["dark_richness_q05"]))) < 1.0e-12
+
+        # Exact hypergeometric Carmona & Pärtel (2021) reference
+        hr = cref["hypergeometric"][tag]
+        dd_hyp = dark_diversity(mat; method = :hypergeometric, include_self = false)
+        @test maximum(abs.(dd_hyp.site_pool_prob .- rows_to_mat(hr["pool"]))) < 1.0e-11
+        @test maximum(abs.(dd_hyp.dark_prob .- rows_to_mat(hr["dark_prob"]))) < 1.0e-11
+        @test maximum(abs.(dd_hyp.dark_richness .- Float64.(hr["dark_richness"]))) < 1.0e-11
+
+        # Lande (1996) additive partitioning vs vegan::adipart & exact R formulas
+        ar = cref["adipart"][tag]
+        ap_ru = additive_alpha_beta_gamma(mat; metric = :richness, weights = :equal)
+        @test abs(ap_ru.alpha - ar["richness_unif"]["alpha"]) < 1.0e-11
+        @test abs(ap_ru.beta - ar["richness_unif"]["beta"]) < 1.0e-11
+        @test abs(ap_ru.gamma - ar["richness_unif"]["gamma"]) < 1.0e-11
+        ap_rp = additive_alpha_beta_gamma(mat; metric = :richness, weights = :abundance)
+        @test abs(ap_rp.alpha - ar["richness_prop"]["alpha"]) < 1.0e-11
+        @test abs(ap_rp.beta - ar["richness_prop"]["beta"]) < 1.0e-11
+        @test abs(ap_rp.gamma - ar["richness_prop"]["gamma"]) < 1.0e-11
+        ap_hp = additive_alpha_beta_gamma(mat; metric = :shannon, weights = :abundance)
+        @test abs(ap_hp.alpha - ar["shannon_prop"]["alpha"]) < 1.0e-11
+        @test abs(ap_hp.beta - ar["shannon_prop"]["beta"]) < 1.0e-11
+        @test abs(ap_hp.gamma - ar["shannon_prop"]["gamma"]) < 1.0e-11
+        ap_sp = additive_alpha_beta_gamma(mat; metric = :gini_simpson, weights = :abundance)
+        @test abs(ap_sp.alpha - ar["simpson_prop"]["alpha"]) < 1.0e-11
+        @test abs(ap_sp.beta - ar["simpson_prop"]["beta"]) < 1.0e-11
+        @test abs(ap_sp.gamma - ar["simpson_prop"]["gamma"]) < 1.0e-11
+        ap_he = additive_alpha_beta_gamma(mat; metric = :shannon, weights = :equal)
+        @test abs(ap_he.alpha - ar["shannon_equal"]["alpha"]) < 1.0e-11
+        @test abs(ap_he.beta - ar["shannon_equal"]["beta"]) < 1.0e-11
+        @test abs(ap_he.gamma - ar["shannon_equal"]["gamma"]) < 1.0e-11
+        ap_se = additive_alpha_beta_gamma(mat; metric = :gini_simpson, weights = :equal)
+        @test abs(ap_se.alpha - ar["simpson_equal"]["alpha"]) < 1.0e-11
+        @test abs(ap_se.beta - ar["simpson_equal"]["beta"]) < 1.0e-11
+        @test abs(ap_se.gamma - ar["simpson_equal"]["gamma"]) < 1.0e-11
+    end
+
+    # Species contributions & Hill-profile crossing q* vs hillR + uniroot
+    scr = cref["species_contributions"]
+    p_sh_v = species_contributions(x_ab; metric = :shannon)
+    @test maximum(abs.(p_sh_v.contributions .- Float64.(scr["shannon_contrib"]))) < 1.0e-11
+    @test maximum(abs.(p_sh_v.cumulative_proportion .- Float64.(scr["shannon_cum"]))) < 1.0e-11
+    p_si_v = species_contributions(x_ab; metric = :simpson)
+    @test maximum(abs.(p_si_v.contributions .- Float64.(scr["simpson_contrib"]))) < 1.0e-11
+    p_gs_v = species_contributions(x_ab; metric = :gini_simpson)
+    @test maximum(abs.(p_gs_v.contributions .- Float64.(scr["gini_simpson_contrib"]))) < 1.0e-11
+    p_h05_v = species_contributions(x_ab; metric = :hill, q = 0.5)
+    @test maximum(abs.(p_h05_v.contributions .- Float64.(scr["hill_q05_contrib"]))) < 1.0e-11
+
+    tcr = cref["trolley_crossing"]
+    pc_r = profile_crossings(Float64.(tcr["site_a"]), Float64.(tcr["site_b"]); tol = 1.0e-12)
+    @test length(pc_r.q_crossings) == 1
+    @test abs(pc_r.q_crossings[1] - Float64(tcr["q_star"])) < 1.0e-10
+    @test abs(hill_number(Float64.(tcr["site_a"]), pc_r.q_crossings[1]) - Float64(tcr["diversity_at_q_star"])) <
+        1.0e-10
 end

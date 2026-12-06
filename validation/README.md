@@ -31,6 +31,7 @@ together with the classic published 1975 Dutch hunting spider community table:
 | Multidimensional functional diversity (3D raw/std & 4D convex-hull `FRic`, `FEve`, `FDiv`, `FDis`, `RaoQ`) & mixed-trait Gower distance | R `FD` 1.0.12.6 (`dbFD`, `gowdis`) | `biodiversity_reference.R` | `r_biodiversity_reference.json` |
 | Cophenetic matrix, Faith's PD (root/no-root), MPD & MNTD (weighted/unweighted), phylogenetic Hill numbers (10-tip ultrametric & 6-tip non-ultrametric) | R `ape` 5.8.1, `picante` 1.8.4, `hillR` 0.7.0 | `biodiversity_reference.R` | `r_biodiversity_reference.json` |
 | RDA, Ezekiel adjusted ``R^2``, CCA, PERMANOVA (`adonis2`), and PCoA (`:lingoes`, `:cailliez`) | R `vegan` 2.7.8 & `ape` 5.8.1 | `biodiversity_reference.R` | `r_biodiversity_reference.json` |
+| Dark diversity (`:beals` & `:hypergeometric`, `:probabilistic`/`:mean`/`:quantile`), Lande additive partitioning (`additive_alpha_beta_gamma`), `species_contributions`, and `profile_crossings` ``q^*`` | R `vegan` 2.7.8 (`beals`, `adipart`), `hillR` 0.7.0 (`hill_taxa` + `uniroot`), and exact R Carmona–Pärtel (2021) hypergeometric | `parity_contested.R` | `test/fixtures/validation/r_contested_reference.json` |
 | Leinster–Cobbold ``{}^q D^Z``, Chao (2019) functional Hill, Jost ``\gamma = \alpha \times \beta`` (equal, abundance, custom weights), 3D/4D `ConvexHull`, Loreau–Hector BEF, Chesson MCT (Beverton–Holt & Lotka–Volterra), Living Planet Index, EOO/AOO, Scholes–Biggs BII | Independent Python `numpy` 2.0.2 / `scipy` 1.13.1 | `scipy_biodiversity_reference.py` | `test/fixtures/validation/py_biodiversity_reference.json` |
 
 ## Versions used
@@ -89,6 +90,10 @@ julia +1.13 -e 'using Pkg; Pkg.activate(; temp=true); Pkg.develop(path="."); Pkg
 | `fit_cca` on 1975 Dutch spiders (`total = 1.92296`, `con = 1.23605`, all 6 eigenvalues) | `vegan::cca` | `1.83e-13` | |
 | `permanova` on 1975 Dutch spiders (``F = 25.88203``, ``R^2 = 0.76389``) | `vegan::adonis2` | `1.53e-13` | |
 | `fit_pcoa` on spider Bray–Curtis (`:lingoes` & `:cailliez` top-5 eigenvalues) | `ape::pcoa` | `2.57e-13` | |
+| `dark_diversity` (`:beals`, `include_self = false/true`, `:mean`/`:quantile`) | `vegan::beals` | `5.00e-14` | `comm8`, `sparse`, and 1975 spiders |
+| `dark_diversity` (`:hypergeometric`, Carmona & Pärtel 2021) | Exact R hypergeometric (`pnorm`) | `4.97e-14` | `comm8`, `sparse`, and 1975 spiders |
+| `additive_alpha_beta_gamma` (`:richness`, `:shannon`, `:gini_simpson`) | `vegan::adipart` & Lande R | `4.44e-13` | `unif` and `prop` weights |
+| `species_contributions` & `profile_crossings` root ``q^*`` | `hillR::hill_taxa` + `uniroot` | `4.45e-14` | ``q^*`` matches to `1.95e-14` |
 
 ### Independent Python (`numpy` / `scipy`) reference suite
 

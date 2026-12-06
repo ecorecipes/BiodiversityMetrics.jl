@@ -31,6 +31,7 @@ reference = Any[
         "Phylogenetic diversity" => "api/phylogenetic.md",
         "Ordination and PERMANOVA" => "api/ordination.md",
         "BEF, coexistence and indicators" => "api/bef_indicators.md",
+        "Contested-concept diagnostics and dark diversity" => "api/contested.md",
         "Ecosystem interfaces and exceptions" => "api/interfaces.md",
     ],
 ]
@@ -70,7 +71,9 @@ end
 makedocs(;
     remote_kw...,
     modules = [BiodiversityMetrics, EcologicalInterfaces],
+    checkdocs = :exports,
     checkdocs_ignored_modules = [EcologicalInterfaces],
+    warnonly = false,
     sitename = "BiodiversityMetrics.jl",
     authors = "Simon Frost",
     format = Documenter.HTML(;
