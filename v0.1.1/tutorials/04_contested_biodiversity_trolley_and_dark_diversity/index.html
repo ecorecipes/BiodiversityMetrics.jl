@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Contested biodiversity: Hill-profile crossings, dark diversity, and dual epistemic–normative decision auditing · BiodiversityMetrics.jl</title><meta name="title" content="Contested biodiversity: Hill-profile crossings, dark diversity, and dual epistemic–normative decision auditing · BiodiversityMetrics.jl"/><meta property="og:title" content="Contested biodiversity: Hill-profile crossings, dark diversity, and dual epistemic–normative decision auditing · BiodiversityMetrics.jl"/><meta property="twitter:title" content="Contested biodiversity: Hill-profile crossings, dark diversity, and dual epistemic–normative decision auditing · BiodiversityMetrics.jl"/><meta name="description" content="Documentation for BiodiversityMetrics.jl."/><meta property="og:description" content="Documentation for BiodiversityMetrics.jl."/><meta property="twitter:description" content="Documentation for BiodiversityMetrics.jl."/><meta property="og:url" content="https://ecorecipes.github.io/BiodiversityMetrics.jl/tutorials/04_contested_biodiversity_trolley_and_dark_diversity/"/><meta property="twitter:url" content="https://ecorecipes.github.io/BiodiversityMetrics.jl/tutorials/04_contested_biodiversity_trolley_and_dark_diversity/"/><link rel="canonical" href="https://ecorecipes.github.io/BiodiversityMetrics.jl/tutorials/04_contested_biodiversity_trolley_and_dark_diversity/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">BiodiversityMetrics.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><span class="tocitem">Tutorials</span><ul><li class="is-active"><a class="tocitem" href>Contested biodiversity: Hill-profile crossings, dark diversity, and dual epistemic–normative decision auditing</a><ul class="internal"><li><a class="tocitem" href="#About-this-tutorial"><span>About this tutorial</span></a></li><li><a class="tocitem" href="#1.-Conservation-trolley-crossings-and-Lorenz-majorisation-(Fig.-1)"><span>1. Conservation trolley crossings and Lorenz majorisation (Fig. 1)</span></a></li><li><a class="tocitem" href="#2.-Species-weighting-and-cumulative-contribution-curves-(Fig.-2)"><span>2. Species-weighting and cumulative contribution curves (Fig. 2)</span></a></li><li><a class="tocitem" href="#3.-Scale-representation:-additive-vs.-multiplicative-partitioning-flips-(Box-3)"><span>3. Scale representation: additive vs. multiplicative partitioning flips (Box 3)</span></a></li><li><a class="tocitem" href="#4.-Epistemic-sampling-shortfalls-vs.-normative-dark-diversity"><span>4. Epistemic sampling shortfalls vs. normative dark diversity</span></a></li><li><a class="tocitem" href="#5.-Dual-epistemic–normative-decision-auditing-and-representational-curvature-(DecisionAnalysis.jl)"><span>5. Dual epistemic–normative decision auditing &amp; representational curvature (<code>DecisionAnalysis.jl</code>)</span></a></li><li><a class="tocitem" href="#6.-Box-4-normative-commitment-ledger-(ModelProvenance.jl)"><span>6. Box 4 normative commitment ledger (<code>ModelProvenance.jl</code>)</span></a></li><li><a class="tocitem" href="#Conceptual-and-Normative-Commitments-(Box-4-Disclosure):-Two-Site-Reserve-Management-Audit"><span>Conceptual &amp; Normative Commitments (Box 4 Disclosure): Two-Site Reserve Management Audit</span></a></li><li><a class="tocitem" href="#References"><span>References</span></a></li></ul></li></ul></li><li><span class="tocitem">Case studies</span><ul><li><input class="collapse-toggle" id="menuitem-3-1" type="checkbox"/><label class="tocitem" for="menuitem-3-1"><span class="docs-label">Ecology</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../01_ecology_chao2014_hill_and_baselga_beta/">Hill-number rarefaction, sample coverage, and Baselga beta-diversity partitioning</a></li><li><a class="tocitem" href="../02_ecology_functional_phylogenetic_ordination/">Functional diversity, phylogenetic community structure, and multivariate ordination</a></li><li><a class="tocitem" href="../03_ecology_bef_coexistence_and_indicators/">Biodiversity-ecosystem functioning, Modern Coexistence Theory, and conservation indicators</a></li></ul></li></ul></li><li><span class="tocitem">API Reference</span><ul><li><a class="tocitem" href="../../api/hill/">Hill numbers, coverage and rarefaction</a></li><li><a class="tocitem" href="../../api/beta_functional/">Beta and functional diversity</a></li><li><a class="tocitem" href="../../api/phylogenetic/">Phylogenetic diversity</a></li><li><a class="tocitem" href="../../api/ordination/">Ordination and PERMANOVA</a></li><li><a class="tocitem" href="../../api/bef_indicators/">BEF, coexistence and indicators</a></li><li><a class="tocitem" href="../../api/contested/">Contested-concept diagnostics and dark diversity</a></li><li><a class="tocitem" href="../../api/interfaces/">Ecosystem interfaces and exceptions</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li class="is-active"><a href>Contested biodiversity: Hill-profile crossings, dark diversity, and dual epistemic–normative decision auditing</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Contested biodiversity: Hill-profile crossings, dark diversity, and dual epistemic–normative decision auditing</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ecorecipes/BiodiversityMetrics.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ecorecipes/BiodiversityMetrics.jl/blob/main/docs/src/tutorials/04_contested_biodiversity_trolley_and_dark_diversity.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Contested-biodiversity:-Hill-profile-crossings,-dark-diversity,-and-dual-epistemic–normative-decision-auditing"><a class="docs-heading-anchor" href="#Contested-biodiversity:-Hill-profile-crossings,-dark-diversity,-and-dual-epistemic–normative-decision-auditing">Contested biodiversity: Hill-profile crossings, dark diversity, and dual epistemic–normative decision auditing</a><a id="Contested-biodiversity:-Hill-profile-crossings,-dark-diversity,-and-dual-epistemic–normative-decision-auditing-1"></a><a class="docs-heading-anchor-permalink" href="#Contested-biodiversity:-Hill-profile-crossings,-dark-diversity,-and-dual-epistemic–normative-decision-auditing" title="Permalink"></a></h1><p>Simon Frost</p><ul><li><a href="#about-this-tutorial">About this tutorial</a></li><li><a href="#1-conservation-trolley-crossings-and-lorenz-majorisation-fig-1">1. Conservation trolley crossings and Lorenz majorisation (Fig. 1)</a></li><li><a href="#2-species-weighting-and-cumulative-contribution-curves-fig-2">2. Species-weighting and cumulative contribution curves (Fig. 2)</a></li><li><a href="#3-scale-representation-additive-vs-multiplicative-partitioning-flips-box-3">3. Scale representation: additive vs. multiplicative partitioning flips (Box 3)</a></li><li><a href="#4-epistemic-sampling-shortfalls-vs-normative-dark-diversity">4. Epistemic sampling shortfalls vs. normative dark diversity</a></li><li><a href="#5-dual-epistemicnormative-decision-auditing--representational-curvature-decisionanalysisjl">5. Dual epistemic–normative decision auditing &amp; representational curvature (<code>DecisionAnalysis.jl</code>)</a></li><li><a href="#6-box-4-normative-commitment-ledger-modelprovenancejl">6. Box 4 normative commitment ledger (<code>ModelProvenance.jl</code>)</a></li><li><a href="#conceptual--normative-commitments-box-4-disclosure-two-site-reserve-management-audit">Conceptual &amp; Normative Commitments (Box 4 Disclosure): Two-Site Reserve Management Audit</a><ul><li><a href="#substantive-commitments-normative--what-matters">Substantive Commitments (Normative — What Matters)</a></li><li><a href="#representational-commitments-operationalisation--formalisation">Representational Commitments (Operationalisation &amp; Formalisation)</a></li><li><a href="#technical-commitments-data-resolvable-implementation">Technical Commitments (Data-Resolvable Implementation)</a></li></ul></li><li><a href="#references">References</a></li></ul><h2 id="About-this-tutorial"><a class="docs-heading-anchor" href="#About-this-tutorial">About this tutorial</a><a id="About-this-tutorial-1"></a><a class="docs-heading-anchor-permalink" href="#About-this-tutorial" title="Permalink"></a></h2><p>Newman &amp; Peres-Neto (2026, <em>Ecological Monographs</em>, <code>10.1002/ecm.70098</code>) argue that biodiversity is an <em>essentially contested concept</em>: choosing a single scalar diversity index silently embeds substantive value judgements (which species, facets, or absences count) and representational commitments (how species abundances, spatial scales, or uncertainty are weighted) that additional data alone cannot resolve.</p><p>This tutorial demonstrates the full <code>BiodiversityMetrics.jl</code> <code>v0.1.1</code> toolkit alongside <code>DecisionAnalysis.jl</code> and <code>ModelProvenance.jl</code>:</p><ol><li><strong>Conservation trolley crossings &amp; Lorenz majorisation</strong> (Fig. 1):  detecting exact Hill-profile crossing orders <span>$q^*$</span> via  <code>profile_crossings</code>, <code>lorenz_dominates</code>, and <code>profile_dominates</code>.</li><li><strong>Species-weighting &amp; cumulative contribution curves</strong> (Fig. 2):  auditing how much weight rare versus common species receive via  <code>species_contributions</code>.</li><li><strong>Scale-representation flips</strong> (Box 3 &amp; Table 3): contrasting  Lande (1996) additive partitioning (<code>additive_alpha_beta_gamma</code>),  Jost (2007) multiplicative Hill partitioning (<code>alpha_beta_gamma</code>),  Jurasinski differentiation, and Baselga turnover/nestedness via  <code>compare_partitioning</code>.</li><li><strong>Epistemic sampling shortfalls vs. normative dark diversity</strong>:  separating undetected <em>present</em> species (<code>chao1</code>, <code>sample_coverage</code>,  <code>chao2</code>) from locally <em>absent</em> pool-eligible species  (<code>dark_diversity</code>, <code>community_completeness</code>,  <code>shortfall_vs_dark_diversity</code>) and assembling a pluralistic  <code>biodiversity_dashboard</code>.</li><li><strong>Dual epistemic–normative decision auditing &amp; representational  curvature flips</strong>: combining <code>biodiversity_conception_suite</code> with  <code>DecisionAnalysis.jl</code> (<code>conception_audit</code>, <code>ConceptionAdmissible</code>,  <code>ConceptionMinimaxRegret</code>, <code>representational_curvature_audit</code>,  <code>conception_guardrail_audit</code>).</li><li><strong>Machine-auditable Box 4 disclosure</strong>: emitting and verifying a  <code>ModelProvenance.CommitmentLedger</code> via  <code>biodiversity_commitment_ledger</code>.</li></ol><pre><code class="language-julia hljs">using BiodiversityMetrics
+using DecisionAnalysis
+using EcologicalInterfaces: no_intervention
+using Markdown
+using ModelProvenance
+using Plots
+using Random
+using Statistics
+using Tables
+include(joinpath(&quot;..&quot;, &quot;_common.jl&quot;))</code></pre><h2 id="1.-Conservation-trolley-crossings-and-Lorenz-majorisation-(Fig.-1)"><a class="docs-heading-anchor" href="#1.-Conservation-trolley-crossings-and-Lorenz-majorisation-(Fig.-1)">1. Conservation trolley crossings and Lorenz majorisation (Fig. 1)</a><a id="1.-Conservation-trolley-crossings-and-Lorenz-majorisation-(Fig.-1)-1"></a><a class="docs-heading-anchor-permalink" href="#1.-Conservation-trolley-crossings-and-Lorenz-majorisation-(Fig.-1)" title="Permalink"></a></h2><p>Suppose a reserve planner must choose between two candidate sites:</p><ul><li><strong>Site A</strong> hosts six species (<span>$S = 6$</span>) but is strongly dominated by one generalist (<code>[65, 12, 9, 7, 4, 3]</code>).</li><li><strong>Site B</strong> hosts only four species (<span>$S = 4$</span>) but in perfectly even proportions (<code>[25, 25, 25, 25]</code>).</li><li><strong>Site C</strong> is a degraded three-species assemblage (<code>[50, 25, 25]</code>) with fewer species and lower evenness than Site B.</li></ul><p>By Hardy–Littlewood–Pólya majorisation (Patil &amp; Taillie 1982), if community <span>$X$</span> strictly Lorenz-dominates community <span>$Y$</span>, then <span>${}^q D(X) \ge {}^q D(Y)$</span> holds for <em>every</em> Hill order <span>$q \in [0, \infty]$</span> regardless of rare-versus-common weighting. When Lorenz curves cross, however, Hill profiles can reverse order — turning site selection into a normative “conservation trolley problem” where richness (<span>$q = 0$</span>) and evenness-weighted diversity (<span>$q = 1, 2$</span>) disagree.</p><pre><code class="language-julia hljs">site_a = [65.0, 12.0, 9.0, 7.0, 4.0, 3.0]
+site_b = [25.0, 25.0, 25.0, 25.0]
+site_c = [50.0, 25.0, 25.0]
+
+pc_ab = profile_crossings(site_a, site_b; q_min = 0.0, q_max = 4.0, n_grid = 250)
+pc_bc = profile_crossings(site_b, site_c; q_min = 0.0, q_max = 4.0, n_grid = 250)
+
+md_table(
+    [&quot;comparison&quot;, &quot;q* crossing(s)&quot;, &quot;low-q winner&quot;, &quot;high-q winner&quot;,
+     &quot;Lorenz dominates?&quot;, &quot;profile dominates?&quot;],
+    [
+        [
+            &quot;Site A vs Site B&quot;,
+            join([fmt(q; digits = 4) for q in pc_ab.q_crossings], &quot;, &quot;),
+            pc_ab.dominant_low_q, pc_ab.dominant_high_q,
+            lorenz_dominates(site_a, site_b) || lorenz_dominates(site_b, site_a),
+            profile_dominates(site_a, site_b) || profile_dominates(site_b, site_a),
+        ],
+        [
+            &quot;Site B vs Site C&quot;,
+            isempty(pc_bc.q_crossings) ? &quot;none&quot; : join(pc_bc.q_crossings, &quot;, &quot;),
+            pc_bc.dominant_low_q, pc_bc.dominant_high_q,
+            lorenz_dominates(site_b, site_c),
+            profile_dominates(site_b, site_c),
+        ],
+    ]
+)</code></pre><table><tr><th style="text-align: left">comparison</th><th style="text-align: right">q* crossing(s)</th><th style="text-align: right">low-q winner</th><th style="text-align: right">high-q winner</th><th style="text-align: right">Lorenz dominates?</th><th style="text-align: right">profile dominates?</th></tr><tr><td style="text-align: left">Site A vs Site B</td><td style="text-align: right">0.638</td><td style="text-align: right"><code>a</code></td><td style="text-align: right"><code>b</code></td><td style="text-align: right">-</td><td style="text-align: right">-</td></tr><tr><td style="text-align: left">Site B vs Site C</td><td style="text-align: right">none</td><td style="text-align: right"><code>a</code></td><td style="text-align: right"><code>a</code></td><td style="text-align: right">yes</td><td style="text-align: right">yes</td></tr></table><p>Site A and Site B cross at an exact order <span>$q^* \approx 0.638$</span>: any stakeholder adopting species richness (<span>$q = 0$</span>) ranks Site A ahead of Site B (<span>$6.0 &gt; 4.0$</span>), whereas any stakeholder adopting exponential Shannon (<span>$q = 1$</span>) or inverse Simpson (<span>$q = 2$</span>) ranks Site B ahead of Site A. By contrast, Site B strictly Lorenz-dominates Site C, so every Hill order <span>$q \ge 0$</span> unanimously prefers Site B over Site C.</p><pre><code class="language-julia hljs">q_grid = pc_ab.q_grid
+prof_a = pc_ab.profile_a
+prof_b = pc_ab.profile_b
+prof_c = [hill_number(site_c, q) for q in q_grid]
+q_star = pc_ab.q_crossings[1]
+d_star = hill_number(site_a, q_star)
+
+p1 = plot(
+    q_grid, prof_a;
+    color = :firebrick, linewidth = 2, label = &quot;Site A (S=6, skewed)&quot;,
+    xlabel = &quot;Hill order q&quot;, ylabel = &quot;Effective species (^q D)&quot;,
+    title = &quot;Hill profiles &amp; crossing q*&quot;,
+    legend = :topright, titlefontsize = 10, guidefontsize = 9,
+    tickfontsize = 8, legendfontsize = 8
+)
+plot!(p1, q_grid, prof_b; color = :steelblue, linewidth = 2, label = &quot;Site B (S=4, even)&quot;)
+plot!(p1, q_grid, prof_c; color = :grey50, linestyle = :dash, linewidth = 2, label = &quot;Site C (S=3, degraded)&quot;)
+vline!(p1, [q_star]; color = :black, linestyle = :dot, linewidth = 1, label = &quot;&quot;)
+scatter!(p1, [q_star], [d_star]; color = :black, markersize = 5, label = &quot;q* = $(fmt(q_star; digits = 3))&quot;)
+
+# Descending cumulative Lorenz curves (padded to K = 6)
+function lorenz_cum(v, K)
+    p = sort(v ./ sum(v); rev = true)
+    padded = vcat(p, zeros(K - length(p)))
+    return vcat(0.0, cumsum(padded))
+end
+ks = 0:6
+p2 = plot(
+    ks, lorenz_cum(site_a, 6);
+    color = :firebrick, marker = :circle, markersize = 4, linewidth = 2,
+    label = &quot;Site A (skewed)&quot;, xlabel = &quot;Top-k species rank&quot;,
+    ylabel = &quot;Cumulative abundance U_k&quot;, title = &quot;Lorenz majorisation curves&quot;,
+    legend = :bottomright, ylims = (0.0, 1.05),
+    titlefontsize = 10, guidefontsize = 9, tickfontsize = 8, legendfontsize = 8
+)
+plot!(p2, ks, lorenz_cum(site_b, 6); color = :steelblue, marker = :square, markersize = 4, linewidth = 2, label = &quot;Site B (even)&quot;)
+plot!(p2, ks, lorenz_cum(site_c, 6); color = :grey50, linestyle = :dash, marker = :diamond, markersize = 4, linewidth = 2, label = &quot;Site C (degraded)&quot;)
+
+plt_fig1 = plot(
+    p1, p2;
+    layout = (1, 2), size = (780, 340), dpi = 200,
+    left_margin = 5Plots.mm, bottom_margin = 5Plots.mm, top_margin = 3Plots.mm
+)
+png_figure(plt_fig1)</code></pre><p><img src="../04_contested_biodiversity_trolley_and_dark_diversity_files/figure-commonmark/cell-4-output-1.png" alt/></p><h2 id="2.-Species-weighting-and-cumulative-contribution-curves-(Fig.-2)"><a class="docs-heading-anchor" href="#2.-Species-weighting-and-cumulative-contribution-curves-(Fig.-2)">2. Species-weighting and cumulative contribution curves (Fig. 2)</a><a id="2.-Species-weighting-and-cumulative-contribution-curves-(Fig.-2)-1"></a><a class="docs-heading-anchor-permalink" href="#2.-Species-weighting-and-cumulative-contribution-curves-(Fig.-2)" title="Permalink"></a></h2><p>To make the implicit rare-versus-common weighting of each biodiversity index transparent, <code>species_contributions</code> orders all present species from rarest to commonest and computes both per-species additive contributions <span>$c(p_i)$</span> and the cumulative share contributed by the rarer 50% of species (<code>rarity_half_share</code>).</p><pre><code class="language-julia hljs">grassland = [140.0, 75.0, 42.0, 24.0, 15.0, 9.0, 6.0, 4.0, 3.0, 2.0, 1.0, 1.0]
+
+specs = [
+    (&quot;Richness (q = 0)&quot;, :richness, 0.0),
+    (&quot;Hill kernel (q = 0.5)&quot;, :hill, 0.5),
+    (&quot;Shannon entropy (q = 1)&quot;, :shannon, 1.0),
+    (&quot;Gini-Simpson (q = 2)&quot;, :gini_simpson, 2.0),
+    (&quot;Simpson conc. (q = 2)&quot;, :simpson, 2.0),
+    (&quot;Berger-Parker (q = Inf)&quot;, :hill, Inf),
+]
+profiles = [(lbl, species_contributions(grassland; metric = m, q = qv)) for (lbl, m, qv) in specs]
+
+md_table(
+    [&quot;metric&quot;, &quot;order q&quot;, &quot;total value&quot;, &quot;rarer-half share&quot;],
+    [[lbl, pr.q, pr.total_value, pr.rarity_half_share] for (lbl, pr) in profiles];
+    digits = 4
+)</code></pre><table><tr><th style="text-align: left">metric</th><th style="text-align: right">order q</th><th style="text-align: right">total value</th><th style="text-align: right">rarer-half share</th></tr><tr><td style="text-align: left">Richness (q = 0)</td><td style="text-align: right">0.0</td><td style="text-align: right">12.0</td><td style="text-align: right">0.5</td></tr><tr><td style="text-align: left">Hill kernel (q = 0.5)</td><td style="text-align: right">0.5</td><td style="text-align: right">2.6939</td><td style="text-align: right">0.1985</td></tr><tr><td style="text-align: left">Shannon entropy (q = 1)</td><td style="text-align: right">1.0</td><td style="text-align: right">1.6433</td><td style="text-align: right">0.1459</td></tr><tr><td style="text-align: left">Gini-Simpson (q = 2)</td><td style="text-align: right">2.0</td><td style="text-align: right">0.7305</td><td style="text-align: right">0.0714</td></tr><tr><td style="text-align: left">Simpson conc. (q = 2)</td><td style="text-align: right">2.0</td><td style="text-align: right">0.2695</td><td style="text-align: right">0.0024</td></tr><tr><td style="text-align: left">Berger-Parker (q = Inf)</td><td style="text-align: right">Inf</td><td style="text-align: right">1.0</td><td style="text-align: right">0.0</td></tr></table><p>Notice how sharply the rarer half of the 12-species assemblage loses influence as <span>$q$</span> rises: it accounts for exactly 50.0% of species richness, 14.6% of Shannon entropy, 7.1% of Gini–Simpson diversity, and just 0.24% of Simpson concentration.</p><pre><code class="language-julia hljs">n_sp = length(grassland)
+rank_frac = collect(1:n_sp) ./ n_sp
+cols = [:forestgreen, :teal, :steelblue, :darkorange, :firebrick, :purple]
+styles = [:solid, :dash, :solid, :dashdot, :solid, :dot]
+
+plt_fig2 = plot(
+    ;
+    xlabel = &quot;Cumulative fraction of species (rarest to commonest)&quot;,
+    ylabel = &quot;Cumulative share of index total&quot;,
+    title = &quot;Cumulative species contribution curves (12-species grassland)&quot;,
+    legend = :topleft, size = (660, 370), dpi = 200,
+    xlims = (0.0, 1.02), ylims = (-0.02, 1.05),
+    titlefontsize = 11, guidefontsize = 10, tickfontsize = 9, legendfontsize = 8,
+    left_margin = 5Plots.mm, bottom_margin = 5Plots.mm
+)
+for ((lbl, pr), c, ls) in zip(profiles, cols, styles)
+    plot!(
+        plt_fig2, vcat(0.0, rank_frac), vcat(0.0, pr.cumulative_proportion);
+        color = c, linestyle = ls, linewidth = 2, label = lbl
+    )
+end
+vline!(plt_fig2, [0.5]; color = :black, linestyle = :dot, linewidth = 1, label = &quot;Rarer 50% threshold&quot;)
+png_figure(plt_fig2)</code></pre><p><img src="../04_contested_biodiversity_trolley_and_dark_diversity_files/figure-commonmark/cell-6-output-1.png" alt/></p><h2 id="3.-Scale-representation:-additive-vs.-multiplicative-partitioning-flips-(Box-3)"><a class="docs-heading-anchor" href="#3.-Scale-representation:-additive-vs.-multiplicative-partitioning-flips-(Box-3)">3. Scale representation: additive vs. multiplicative partitioning flips (Box 3)</a><a id="3.-Scale-representation:-additive-vs.-multiplicative-partitioning-flips-(Box-3)-1"></a><a class="docs-heading-anchor-permalink" href="#3.-Scale-representation:-additive-vs.-multiplicative-partitioning-flips-(Box-3)" title="Permalink"></a></h2><p>Even once species richness (<span>$q = 0$</span>) is fixed, partitioning regional diversity <span>$\gamma$</span> into local (<span>$\alpha$</span>) and between-site (<span>$\beta$</span>) components requires a representational choice between Lande (1996) additive partitioning (<span>$\beta_{\text{add}} = \gamma - \bar{\alpha}$</span>), Jost (2007) multiplicative Hill partitioning (<span>${}^q D_\beta = {}^q D_\gamma / {}^q D_\alpha$</span>), Jurasinski differentiation dissimilarity, and Baselga turnover/nestedness.</p><p>Consider two two-site landscapes:</p><ul><li><strong>Landscape 1</strong> has rich local sites (<span>$S = 8$</span> each), sharing 4 species with 4 unique species per site (<span>$\gamma = 12$</span>).</li><li><strong>Landscape 2</strong> has species-poorer sites (<span>$S = 3$</span> each) with zero overlap (<span>$\gamma = 6$</span>).</li></ul><pre><code class="language-julia hljs">landscape_1 = [
+    1 1 1 1 1 1 1 1 0 0 0 0;
+    1 1 1 1 0 0 0 0 1 1 1 1
+]
+landscape_2 = [
+    1 1 1 0 0 0;
+    0 0 0 1 1 1
+]
+
+cp1 = compare_partitioning(landscape_1; q = 0.0)
+cp2 = compare_partitioning(landscape_2; q = 0.0)
+
+md_table(
+    [&quot;landscape&quot;, &quot;alpha&quot;, &quot;gamma&quot;, &quot;Lande beta_add&quot;, &quot;Jost beta_mult&quot;,
+     &quot;Jurasinski diff.&quot;, &quot;Baselga total (turn.)&quot;],
+    [
+        [
+            &quot;Landscape 1 (rich, partial overlap)&quot;,
+            cp1.additive.alpha, cp1.additive.gamma, cp1.additive.beta,
+            cp1.multiplicative.beta, cp1.jurasinski_differentiation_beta,
+            &quot;$(fmt(cp1.baselga_sorensen.total; digits = 3)) ($(fmt(cp1.baselga_sorensen.turnover; digits = 3)))&quot;,
+        ],
+        [
+            &quot;Landscape 2 (poorer, complete turnover)&quot;,
+            cp2.additive.alpha, cp2.additive.gamma, cp2.additive.beta,
+            cp2.multiplicative.beta, cp2.jurasinski_differentiation_beta,
+            &quot;$(fmt(cp2.baselga_sorensen.total; digits = 3)) ($(fmt(cp2.baselga_sorensen.turnover; digits = 3)))&quot;,
+        ],
+    ];
+    digits = 3
+)</code></pre><table><tr><th style="text-align: left">landscape</th><th style="text-align: right">alpha</th><th style="text-align: right">gamma</th><th style="text-align: right">Lande beta_add</th><th style="text-align: right">Jost beta_mult</th><th style="text-align: right">Jurasinski diff.</th><th style="text-align: right">Baselga total (turn.)</th></tr><tr><td style="text-align: left">Landscape 1 (rich, partial overlap)</td><td style="text-align: right">8.0</td><td style="text-align: right">12.0</td><td style="text-align: right">4.0</td><td style="text-align: right">1.5</td><td style="text-align: right">0.5</td><td style="text-align: right">0.5 (0.5)</td></tr><tr><td style="text-align: left">Landscape 2 (poorer, complete turnover)</td><td style="text-align: right">3.0</td><td style="text-align: right">6.0</td><td style="text-align: right">3.0</td><td style="text-align: right">2.0</td><td style="text-align: right">1.0</td><td style="text-align: right">1.0 (1.0)</td></tr></table><p>Lande additive <span>$\beta_{\text{add}}$</span> ranks <strong>Landscape 1 higher</strong> (<span>$4.0 &gt; 3.0$</span> additional species), because additive richness beta scales with local richness <span>$\alpha$</span>, whereas Jost multiplicative <span>${}^0 D_\beta$</span> (<span>$2.0 &gt; 1.5$</span> effective distinct communities), Jurasinski Sørensen differentiation (<span>$1.0 &gt; 0.5$</span>), and Baselga multi-site turnover (<span>$1.0 &gt; 0.5$</span>) all rank <strong>Landscape 2 higher</strong>.</p><pre><code class="language-julia hljs">p_add = bar(
+    [&quot;Landscape 1&quot;, &quot;Landscape 2&quot;], [cp1.additive.beta, cp2.additive.beta];
+    color = [:steelblue, :darkorange], legend = false,
+    ylabel = &quot;Additive beta (species)&quot;, title = &quot;Lande additive: L1 &gt; L2&quot;,
+    ylims = (0.0, 5.0), titlefontsize = 10, guidefontsize = 9, tickfontsize = 9
+)
+p_mult = bar(
+    [&quot;Landscape 1&quot;, &quot;Landscape 2&quot;], [cp1.multiplicative.beta, cp2.multiplicative.beta];
+    color = [:steelblue, :darkorange], legend = false,
+    ylabel = &quot;Multiplicative beta (eff. sites)&quot;, title = &quot;Jost multiplicative: L2 &gt; L1&quot;,
+    ylims = (0.0, 2.5), titlefontsize = 10, guidefontsize = 9, tickfontsize = 9
+)
+plt_fig3 = plot(
+    p_add, p_mult;
+    layout = (1, 2), size = (740, 320), dpi = 200,
+    left_margin = 5Plots.mm, bottom_margin = 5Plots.mm
+)
+png_figure(plt_fig3)</code></pre><p><img src="../04_contested_biodiversity_trolley_and_dark_diversity_files/figure-commonmark/cell-8-output-1.png" alt/></p><h2 id="4.-Epistemic-sampling-shortfalls-vs.-normative-dark-diversity"><a class="docs-heading-anchor" href="#4.-Epistemic-sampling-shortfalls-vs.-normative-dark-diversity">4. Epistemic sampling shortfalls vs. normative dark diversity</a><a id="4.-Epistemic-sampling-shortfalls-vs.-normative-dark-diversity-1"></a><a class="docs-heading-anchor-permalink" href="#4.-Epistemic-sampling-shortfalls-vs.-normative-dark-diversity" title="Permalink"></a></h2><p>Biodiversity deficits arise from two fundamentally different sources that should never be conflated:</p><ul><li><strong>Epistemic sampling shortfalls</strong> (<code>chao1</code>, <code>sample_coverage</code>, <code>chao2</code>): species that are <em>present</em> at a site but missed due to finite sampling effort. Better sampling shrinks these deficits toward zero.</li><li><strong>Normative locally absent dark diversity</strong> (<code>dark_diversity</code>): species that are genuinely <em>absent</em> from a site yet belong to its ecologically suitable regional species pool (Pärtel et al. 2011; Carmona &amp; Pärtel 2021). Whether locally absent pool species count against a site’s intactness is a conceptual membership-scope commitment that does <em>not</em> vanish even at 100% sample coverage.</li></ul><p>We contrast two surveys of the same six-site × eight-species metacommunity: a <strong>high-effort</strong> survey with zero singletons (<span>$\hat{C}_i = 1$</span> at every site) and a <strong>sparse</strong> survey with singletons and doubletons.</p><pre><code class="language-julia hljs">comm_high = [
+    40 30 20  0  0  0 15  0;
+    35 25  0 22  0  0 18  0;
+     0 28 38 24 16  0  0  0;
+     0  0 30 34 26 20  0  0;
+     0  0  0 20 35 32 22 16;
+    24  0  0  0 20 30 28 22
+]
+
+comm_sparse = [
+    12  5  1  0  0  0  1  0;
+    10  4  0  2  0  0  1  0;
+     0  6  8  2  1  0  0  0;
+     0  0  7  9  1  1  0  0;
+     0  0  0  3 10  6  1  1;
+     5  0  0  0  1  8  4  1
+]
+
+sf_high = shortfall_vs_dark_diversity(comm_high; method = :beals)
+sf_sparse = shortfall_vs_dark_diversity(comm_sparse; method = :beals)
+dd_hyp = dark_diversity(comm_high; method = :hypergeometric)
+
+md_table(
+    [&quot;site&quot;, &quot;S_obs&quot;, &quot;Chao1 undet. (high)&quot;, &quot;Chao1 undet. (sparse)&quot;,
+     &quot;Beals dark&quot;, &quot;Hypergeom. dark&quot;, &quot;completeness (Beals)&quot;],
+    [
+        [
+            &quot;Site $i&quot;, sf_high.observed_richness_site[i],
+            sf_high.chao1_undetected_site[i], sf_sparse.chao1_undetected_site[i],
+            sf_high.dark_richness_site[i], dd_hyp.dark_richness[i],
+            sf_high.completeness_site[i],
+        ] for i in 1:6
+    ];
+    digits = 3
+)</code></pre><table><tr><th style="text-align: left">site</th><th style="text-align: right">S_obs</th><th style="text-align: right">Chao1 undet. (high)</th><th style="text-align: right">Chao1 undet. (sparse)</th><th style="text-align: right">Beals dark</th><th style="text-align: right">Hypergeom. dark</th><th style="text-align: right">completeness (Beals)</th></tr><tr><td style="text-align: left">Site 1</td><td style="text-align: right">4</td><td style="text-align: right">0.0</td><td style="text-align: right">0.947</td><td style="text-align: right">1.5</td><td style="text-align: right">1.096</td><td style="text-align: right">0.981</td></tr><tr><td style="text-align: left">Site 2</td><td style="text-align: right">4</td><td style="text-align: right">0.0</td><td style="text-align: right">0.471</td><td style="text-align: right">1.521</td><td style="text-align: right">1.367</td><td style="text-align: right">0.967</td></tr><tr><td style="text-align: left">Site 3</td><td style="text-align: right">4</td><td style="text-align: right">0.0</td><td style="text-align: right">0.471</td><td style="text-align: right">1.458</td><td style="text-align: right">1.222</td><td style="text-align: right">1.009</td></tr><tr><td style="text-align: left">Site 4</td><td style="text-align: right">4</td><td style="text-align: right">0.0</td><td style="text-align: right">0.944</td><td style="text-align: right">1.5</td><td style="text-align: right">1.222</td><td style="text-align: right">0.981</td></tr><tr><td style="text-align: left">Site 5</td><td style="text-align: right">5</td><td style="text-align: right">0.0</td><td style="text-align: right">0.952</td><td style="text-align: right">0.983</td><td style="text-align: right">0.851</td><td style="text-align: right">1.626</td></tr><tr><td style="text-align: left">Site 6</td><td style="text-align: right">5</td><td style="text-align: right">0.0</td><td style="text-align: right">0.947</td><td style="text-align: right">1.117</td><td style="text-align: right">0.831</td><td style="text-align: right">1.499</td></tr></table><p>In the high-effort survey, every site achieves sample coverage <span>$\hat{C} = 1.0$</span> and zero Chao1 epistemic shortfall (<code>0.0</code> undetected present species), yet both Beals smoothing and Carmona–Pärtel hypergeometric indication identify 0.98–1.52 (Beals) and 0.83–1.37 (hypergeometric) expected dark-diversity species locally absent per site.</p><p>We can also assemble a pluralistic multi-facet <code>biodiversity_dashboard</code> combining taxonomic Hill numbers, functional diversity, phylogenetic diversity, and dark diversity into a single <code>Tables.jl</code> summary:</p><pre><code class="language-julia hljs">tree8 = parse_newick(
+    &quot;(((sp1:1.0,sp2:1.0):2.0,(sp3:1.5,sp4:1.5):1.5):2.0,((sp5:1.0,sp6:1.0):2.0,(sp7:1.2,sp8:1.2):1.8):2.0);&quot;
+)
+traits8 = [
+    0.0 0.1; 0.3 0.9; 0.9 0.2; 1.2 1.1;
+    1.8 0.4; 2.1 1.3; 0.6 1.7; 1.6 1.9
+]
+dash = biodiversity_dashboard(
+    comm_high;
+    traits = traits8,
+    tree = tree8,
+    q_orders = [0.0, 1.0, 2.0],
+    dark_method = :beals,
+    species_names = Symbol.(&quot;sp&quot; .* string.(1:8)),
+    site_names = Symbol.(&quot;site_&quot; .* string.(1:6))
+)
+drows = Tables.rows(dash)
+md_table(
+    [&quot;site&quot;, &quot;q=0&quot;, &quot;q=1&quot;, &quot;q=2&quot;, &quot;FDis&quot;, &quot;Faith PD&quot;, &quot;dark&quot;, &quot;completeness&quot;],
+    [
+        [r.site, r.hill_q0, r.hill_q1, r.hill_q2, r.fdis, r.faith_pd,
+         r.dark_richness, r.completeness] for r in drows
+    ];
+    digits = 3
+)</code></pre><table><tr><th style="text-align: left">site</th><th style="text-align: right">q=0</th><th style="text-align: right">q=1</th><th style="text-align: right">q=2</th><th style="text-align: right">FDis</th><th style="text-align: right">Faith PD</th><th style="text-align: right">dark</th><th style="text-align: right">completeness</th></tr><tr><td style="text-align: left"><code>site_1</code></td><td style="text-align: right">4.0</td><td style="text-align: right">3.741</td><td style="text-align: right">3.528</td><td style="text-align: right">0.879</td><td style="text-align: right">14.0</td><td style="text-align: right">1.5</td><td style="text-align: right">0.981</td></tr><tr><td style="text-align: left"><code>site_2</code></td><td style="text-align: right">4.0</td><td style="text-align: right">3.88</td><td style="text-align: right">3.762</td><td style="text-align: right">0.965</td><td style="text-align: right">14.0</td><td style="text-align: right">1.521</td><td style="text-align: right">0.967</td></tr><tr><td style="text-align: left"><code>site_3</code></td><td style="text-align: right">4.0</td><td style="text-align: right">3.823</td><td style="text-align: right">3.672</td><td style="text-align: right">0.836</td><td style="text-align: right">14.5</td><td style="text-align: right">1.458</td><td style="text-align: right">1.009</td></tr><tr><td style="text-align: left"><code>site_4</code></td><td style="text-align: right">4.0</td><td style="text-align: right">3.928</td><td style="text-align: right">3.863</td><td style="text-align: right">0.872</td><td style="text-align: right">12.5</td><td style="text-align: right">1.5</td><td style="text-align: right">0.981</td></tr><tr><td style="text-align: left"><code>site_5</code></td><td style="text-align: right">5.0</td><td style="text-align: right">4.794</td><td style="text-align: right">4.611</td><td style="text-align: right">1.007</td><td style="text-align: right">15.2</td><td style="text-align: right">0.983</td><td style="text-align: right">1.626</td></tr><tr><td style="text-align: left"><code>site_6</code></td><td style="text-align: right">5.0</td><td style="text-align: right">4.945</td><td style="text-align: right">4.891</td><td style="text-align: right">1.431</td><td style="text-align: right">15.2</td><td style="text-align: right">1.117</td><td style="text-align: right">1.499</td></tr></table><pre><code class="language-julia hljs">sites_x = collect(1:6)
+p_sf = plot(
+    ;
+    xlabel = &quot;Site&quot;, ylabel = &quot;Expected missing species&quot;,
+    title = &quot;Epistemic shortfall vs. normative dark diversity&quot;,
+    xticks = (sites_x, [&quot;S$i&quot; for i in sites_x]),
+    legend = :topright, ylims = (0.0, 2.45),
+    titlefontsize = 10, guidefontsize = 9, tickfontsize = 8, legendfontsize = 7
+)
+bar!(p_sf, sites_x .- 0.27, sf_sparse.chao1_undetected_site; bar_width = 0.24, color = :goldenrod, label = &quot;Epistemic Chao1 (sparse)&quot;)
+bar!(p_sf, sites_x, sf_high.dark_richness_site; bar_width = 0.24, color = :steelblue, label = &quot;Normative dark (Beals)&quot;)
+bar!(p_sf, sites_x .+ 0.27, dd_hyp.dark_richness; bar_width = 0.24, color = :darkslateblue, label = &quot;Normative dark (Hypergeom.)&quot;)
+
+p_comp = bar(
+    [&quot;S$i&quot; for i in sites_x], community_completeness(sf_high.dark_diversity_result);
+    color = :teal, legend = false,
+    xlabel = &quot;Site&quot;, ylabel = &quot;ln(observed / dark)&quot;,
+    title = &quot;Community completeness (Beals)&quot;,
+    ylims = (0.0, 1.9),
+    titlefontsize = 10, guidefontsize = 9, tickfontsize = 8
+)
+hline!(p_comp, [0.0]; color = :black, linestyle = :dash, linewidth = 1, label = &quot;&quot;)
+
+plt_fig4 = plot(
+    p_sf, p_comp;
+    layout = (1, 2), size = (780, 340), dpi = 200,
+    left_margin = 5Plots.mm, bottom_margin = 5Plots.mm
+)
+png_figure(plt_fig4)</code></pre><p><img src="../04_contested_biodiversity_trolley_and_dark_diversity_files/figure-commonmark/cell-11-output-1.png" alt/></p><h2 id="5.-Dual-epistemic–normative-decision-auditing-and-representational-curvature-(DecisionAnalysis.jl)"><a class="docs-heading-anchor" href="#5.-Dual-epistemic–normative-decision-auditing-and-representational-curvature-(DecisionAnalysis.jl)">5. Dual epistemic–normative decision auditing &amp; representational curvature (<code>DecisionAnalysis.jl</code>)</a><a id="5.-Dual-epistemic–normative-decision-auditing-and-representational-curvature-(DecisionAnalysis.jl)-1"></a><a class="docs-heading-anchor-permalink" href="#5.-Dual-epistemic–normative-decision-auditing-and-representational-curvature-(DecisionAnalysis.jl)" title="Permalink"></a></h2><p>A single <code>biodiversity_decision_problem</code> optimises one fixed utility (by default <code>:hill_q1</code>). Using <code>biodiversity_conception_suite</code>, we evaluate the exact same <code>CommunityScenarioProblem</code> simultaneously across substantive Hill orders (<span>$q = 0, 1, 2$</span>), representational transforms (<code>:shannon_entropy</code>, <code>:gini_simpson</code>), and phylogenetic/functional/spatial facets (<code>:faith_pd</code>, <code>:fdis</code>, <code>:beta_q1</code>) inside a <code>DecisionAnalysis.ConceptionSet</code>.</p><p>Here a manager compares three actions on a two-site community with four species on a deep-branched phylogeny:</p><ul><li><code>:status_quo</code>: no intervention; rare phylogenetically distinct species decline when <code>rare_surv</code> is low.</li><li><code>:rare_corridor</code>: establishes dispersal corridors for rare distinct specialists (high richness <span>$q = 0$</span>, high Faith’s PD and functional dispersion, moderate evenness).</li><li><code>:even_management</code>: reduces the dominant competitor and equalises core species (highest <span>$q = 2$</span> inverse Simpson evenness, lower rare-species rescue).</li></ul><pre><code class="language-julia hljs">comm_mgmt = [
+    48.0 24.0  4.0  2.0;
+    40.0 20.0  2.0  1.0
+]
+tree_mgmt = parse_newick(&quot;((sp1:1.0,sp2:1.0):1.0,(sp3:4.5,sp4:4.5):3.0);&quot;)
+traits_mgmt = [
+    0.0 0.0;
+    0.2 0.1;
+    2.5 0.2;
+    0.1 2.8
+]
+
+mgmt_effect(M, θ, act) = begin
+    if act === no_intervention
+        [M[:, 1] .* 1.0 M[:, 2] .* 0.9 M[:, 3] .* θ.rare_surv M[:, 4] .* θ.rare_surv]
+    elseif act === :rare_corridor
+        # Rescues rare phylogenetically/functionally distinct species (sp3, sp4),
+        # while dominant sp1 remains abundant.
+        [M[:, 1] .* 1.15 M[:, 2] .* 0.85 M[:, 3] .* (1.0 + 1.8 * θ.corridor_gain) M[:, 4] .* (1.0 + 1.8 * θ.corridor_gain)]
+    else # :even_management
+        # Strongly evens core species sp1 &amp; sp2, boosts moderate abundances,
+        # but leaves sp4 near extirpation under poor survival.
+        sp4_mult = θ.rare_surv &lt; 0.45 ? 0.0 : 0.4
+        [M[:, 1] .* 0.55 M[:, 2] .* 1.15 M[:, 3] .* 2.2 M[:, 4] .* sp4_mult]
+    end
+end
+
+prob_mgmt = CommunityScenarioProblem(
+    comm_mgmt, (; rare_surv = 0.5, corridor_gain = 0.8);
+    action_effect = mgmt_effect, tree = tree_mgmt, traits = traits_mgmt
+)
+
+rng = Xoshiro(2026)
+n_draws = 30
+draws_mgmt = (;
+    rare_surv = 0.15 .+ 0.70 .* rand(rng, n_draws),
+    corridor_gain = 0.30 .+ 1.10 .* rand(rng, n_draws),
+)
+belief_mgmt = SampleBelief(draws_mgmt)
+
+suite = biodiversity_conception_suite(
+    prob_mgmt,
+    [
+        :status_quo =&gt; no_intervention,
+        :rare_corridor =&gt; :rare_corridor,
+        :even_management =&gt; :even_management,
+    ];
+    draws = belief_mgmt,
+    q_orders = [0.0, 1.0, 2.0],
+    include_representations = true,
+    include_facets = true,
+    seed = 42
+)
+
+aud = conception_audit(suite, belief_mgmt; baseline = :status_quo)
+adm = decide(suite, belief_mgmt, ConceptionAdmissible())
+mmr = decide(suite, belief_mgmt, ConceptionMinimaxRegret(; normalize = :range))
+gaud = conception_guardrail_audit(
+    suite, FiniteBelief(belief_mgmt);
+    primary = :hill_q2, min_retention = 0.80, alpha = 0.80
+)
+
+fmt_syms(v) = isempty(v) ? &quot;none&quot; : join([&quot;`&quot; * String(a) * &quot;`&quot; for a in v], &quot;, &quot;)
+
+md_table(
+    [&quot;conception&quot;, &quot;layer&quot;, &quot;optimal action&quot;, &quot;EVPI&quot;],
+    [
+        [
+            suite.names[k], suite.layers[k],
+            fmt_syms(aud.optimal_by_conception[k]),
+            aud.frame_voi.evpi[k],
+        ] for k in eachindex(suite.names)
+    ];
+    digits = 4
+)</code></pre><table><tr><th style="text-align: left">conception</th><th style="text-align: right">layer</th><th style="text-align: right">optimal action</th><th style="text-align: right">EVPI</th></tr><tr><td style="text-align: left"><code>hill_q0</code></td><td style="text-align: right"><code>substantive</code></td><td style="text-align: right"><code>status_quo</code>, <code>rare_corridor</code></td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left"><code>hill_q1</code></td><td style="text-align: right"><code>substantive</code></td><td style="text-align: right"><code>even_management</code></td><td style="text-align: right">0.0312</td></tr><tr><td style="text-align: left"><code>hill_q2</code></td><td style="text-align: right"><code>substantive</code></td><td style="text-align: right"><code>even_management</code></td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left"><code>shannon_entropy</code></td><td style="text-align: right"><code>representational</code></td><td style="text-align: right"><code>even_management</code></td><td style="text-align: right">0.0113</td></tr><tr><td style="text-align: left"><code>gini_simpson</code></td><td style="text-align: right"><code>representational</code></td><td style="text-align: right"><code>even_management</code></td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left"><code>faith_pd</code></td><td style="text-align: right"><code>substantive</code></td><td style="text-align: right"><code>status_quo</code>, <code>rare_corridor</code></td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left"><code>fdis</code></td><td style="text-align: right"><code>substantive</code></td><td style="text-align: right"><code>rare_corridor</code></td><td style="text-align: right">0.0256</td></tr><tr><td style="text-align: left"><code>beta_q1</code></td><td style="text-align: right"><code>substantive</code></td><td style="text-align: right"><code>rare_corridor</code></td><td style="text-align: right">0.0001</td></tr></table><pre><code class="language-julia hljs">md_table(
+    [&quot;audit diagnostic&quot;, &quot;value&quot;],
+    [
+        [&quot;contestation regime&quot;, aud.contestation_regime],
+        [&quot;unanimous actions&quot;, fmt_syms(aud.unanimous_actions)],
+        [&quot;ConceptionAdmissible set&quot;, fmt_syms(adm.chosen)],
+        [&quot;ConceptionMinimaxRegret choice&quot;, fmt_syms(mmr.chosen)],
+        [&quot;post-information consensus prob.&quot;, aud.post_info_consensus_prob],
+        [&quot;residual normative conflict&quot;, aud.residual_normative_conflict],
+        [&quot;guardrail divergence (primary :hill_q2)&quot;, gaud.divergence_class],
+    ];
+    digits = 4
+)</code></pre><table><tr><th style="text-align: left">audit diagnostic</th><th style="text-align: right">value</th></tr><tr><td style="text-align: left">contestation regime</td><td style="text-align: right"><code>coupled_epistemic_normative</code></td></tr><tr><td style="text-align: left">unanimous actions</td><td style="text-align: right">none</td></tr><tr><td style="text-align: left">ConceptionAdmissible set</td><td style="text-align: right"><code>status_quo</code>, <code>rare_corridor</code>, <code>even_management</code></td></tr><tr><td style="text-align: left">ConceptionMinimaxRegret choice</td><td style="text-align: right"><code>rare_corridor</code></td></tr><tr><td style="text-align: left">post-information consensus prob.</td><td style="text-align: right">0.3333</td></tr><tr><td style="text-align: left">residual normative conflict</td><td style="text-align: right">0.6667</td></tr><tr><td style="text-align: left">guardrail divergence (primary :hill_q2)</td><td style="text-align: right"><code>guardrail_shortfall</code></td></tr></table><p>Next, we isolate <strong>representational curvature normativity</strong> under empirical uncertainty using <code>DecisionAnalysis.representational_curvature_audit</code>: comparing a reliable four-species restoration (<code>:safe_moderate</code>, guaranteed <span>$H = \ln 4$</span>, <span>${}^1 D = 4.0$</span>) against a high-variance boom-or-bust restoration (<code>:risky_boom</code>, achieving <span>$S = 10$</span> even species in a favourable climate state but collapsing to a single species in drought). Because <span>${}^1 D = \exp(H)$</span> is strictly convex in <span>$H$</span>, Jensen’s inequality reverses the expected-utility optimum even though <span>$\exp(\cdot)$</span> is strictly increasing!</p><pre><code class="language-julia hljs">prob_curv = CommunityScenarioProblem(
+    [10.0 10.0 10.0 10.0],
+    (; climate = 1);
+    action_effect = (_, θ, act) -&gt; begin
+        if act === :safe_moderate
+            [25.0 25.0 25.0 25.0 0.0 0.0 0.0 0.0 0.0 0.0]
+        else
+            θ.climate == 1 ? fill(10.0, 1, 10) : [100.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0]
+        end
+    end
+)
+suite_curv = biodiversity_conception_suite(
+    prob_curv,
+    [:safe_moderate =&gt; :safe_moderate, :risky_boom =&gt; :risky_boom];
+    draws = (; climate = [1, 2]),
+    q_orders = [1.0],
+    include_representations = true,
+    include_facets = false
+)
+bel_curv = FiniteBelief(suite_curv.states, [0.5, 0.5])
+curv_rep = representational_curvature_audit(
+    suite_curv[:shannon_entropy],
+    bel_curv,
+    (; shannon_H = identity, hill_expH = exp)
+)
+
+md_table(
+    [&quot;representation&quot;, &quot;E[safe_moderate]&quot;, &quot;E[risky_boom]&quot;, &quot;optimal action&quot;, &quot;norm. EVPI&quot;],
+    [
+        [
+            curv_rep.representations[k],
+            mean(curv_rep.conceptions[k].Q[1, :]),
+            mean(curv_rep.conceptions[k].Q[2, :]),
+            curv_rep.optimal_actions[k],
+            curv_rep.normalized_evpi[k],
+        ] for k in eachindex(curv_rep.representations)
+    ];
+    digits = 4
+)</code></pre><table><tr><th style="text-align: left">representation</th><th style="text-align: right">E[safe_moderate]</th><th style="text-align: right">E[risky_boom]</th><th style="text-align: right">optimal action</th><th style="text-align: right">norm. EVPI</th></tr><tr><td style="text-align: left"><code>shannon_H</code></td><td style="text-align: right">1.3863</td><td style="text-align: right">1.1513</td><td style="text-align: right"><code>safe_moderate</code></td><td style="text-align: right">0.199</td></tr><tr><td style="text-align: left"><code>hill_expH</code></td><td style="text-align: right">4.0</td><td style="text-align: right">5.5</td><td style="text-align: right"><code>risky_boom</code></td><td style="text-align: right">0.1667</td></tr></table><pre><code class="language-julia hljs"># Figure 5: left = normalised expected utility across conceptions; right = curvature flip
+E_mat = mmr.details.expected_utilities
+K_c = length(suite.names)
+E_norm = similar(E_mat)
+for k in 1:K_c
+    col = E_mat[:, k]
+    span = maximum(col) - minimum(col)
+    E_norm[:, k] = span &gt; 0 ? (col .- minimum(col)) ./ span : fill(0.5, length(col))
+end
+
+short_c = [replace(String(nm), &quot;_&quot; =&gt; &quot;\n&quot;) for nm in suite.names]
+p_conc = plot(
+    ;
+    xlabel = &quot;Conception&quot;, ylabel = &quot;Range-normalised E[U]&quot;,
+    title = &quot;Action ranking across conceptions&quot;,
+    xticks = (1:K_c, short_c), ylims = (-0.08, 1.32),
+    legend = :top, legend_columns = 3,
+    titlefontsize = 10, guidefontsize = 9, tickfontsize = 7, legendfontsize = 7
+)
+act_cols = [:grey45, :forestgreen, :steelblue]
+act_mk = [:circle, :square, :diamond]
+act_lbls = [&quot;status quo&quot;, &quot;rare corridor&quot;, &quot;even mgmt&quot;]
+for (a_i, a_lbl) in enumerate(act_lbls)
+    plot!(
+        p_conc, 1:K_c, E_norm[a_i, :];
+        color = act_cols[a_i], marker = act_mk[a_i], markersize = 4,
+        linewidth = 2, label = a_lbl
+    )
+end
+
+h_vals = collect(range(0.0, log(10.0); length = 150))
+p_curv = plot(
+    h_vals, exp.(h_vals);
+    color = :black, linewidth = 2, label = &quot;^1 D = exp(H)&quot;,
+    xlabel = &quot;Shannon entropy H (nats)&quot;, ylabel = &quot;Hill number ^1 D = exp(H)&quot;,
+    title = &quot;Representational curvature flip (Jensen)&quot;,
+    legend = :topleft, titlefontsize = 10, guidefontsize = 9,
+    tickfontsize = 8, legendfontsize = 8
+)
+# Chord connecting boom (H=log 10, D=10) and bust (H=0, D=1)
+plot!(p_curv, [0.0, log(10.0)], [1.0, 10.0]; color = :firebrick, linestyle = :dash, linewidth = 2, label = &quot;Risky lottery chord&quot;)
+scatter!(p_curv, [0.5 * log(10.0)], [5.5]; color = :firebrick, markersize = 6, label = &quot;E[Risky]: H=1.15, D=5.5&quot;)
+scatter!(p_curv, [log(4.0)], [4.0]; color = :steelblue, marker = :diamond, markersize = 6, label = &quot;Safe: H=1.39, D=4.0&quot;)
+
+plt_fig5 = plot(
+    p_conc, p_curv;
+    layout = (1, 2), size = (820, 360), dpi = 200,
+    left_margin = 5Plots.mm, bottom_margin = 7Plots.mm
+)
+png_figure(plt_fig5)</code></pre><p><img src="../04_contested_biodiversity_trolley_and_dark_diversity_files/figure-commonmark/cell-15-output-1.png" alt/></p><h2 id="6.-Box-4-normative-commitment-ledger-(ModelProvenance.jl)"><a class="docs-heading-anchor" href="#6.-Box-4-normative-commitment-ledger-(ModelProvenance.jl)">6. Box 4 normative commitment ledger (<code>ModelProvenance.jl</code>)</a><a id="6.-Box-4-normative-commitment-ledger-(ModelProvenance.jl)-1"></a><a class="docs-heading-anchor-permalink" href="#6.-Box-4-normative-commitment-ledger-(ModelProvenance.jl)" title="Permalink"></a></h2><p>Finally, <code>biodiversity_commitment_ledger</code> records every substantive, representational, and technical commitment across all nine contestation dimensions of Newman &amp; Peres-Neto (2026, Table 4 &amp; Box 4), verifies the ledger fail-closed via <code>ModelProvenance.verify_commitments</code>, and automatically annotates decision consequentiality directly from our live <code>ConceptionAudit</code>:</p><pre><code class="language-julia hljs">ledger = biodiversity_commitment_ledger(;
+    model_name = &quot;Two-Site Reserve Management Audit&quot;,
+    q_chosen = &quot;q = 1 (exponential Shannon) audited across q in {0, 1, 2}&quot;,
+    partitioning = &quot;multiplicative (Jost 2007) contrasted with Lande (1996) additive&quot;,
+    dimension = &quot;pluralistic multi-facet dashboard (taxonomic, functional, phylogenetic)&quot;,
+    dark_diversity_included = true,
+    temporal_baseline = &quot;present observed assemblage&quot;,
+    citations = [&quot;NewmanPeresNeto2026&quot;, &quot;Jost2007&quot;, &quot;Partel2011&quot;],
+    notes = &quot;Consequentiality flags populated directly from DecisionAnalysis.conception_audit.&quot;,
+    audit = aud
+)
+
+Markdown.parse(render_commitments_markdown(ledger; pandoc_citations = false))</code></pre><h2 id="Conceptual-and-Normative-Commitments-(Box-4-Disclosure):-Two-Site-Reserve-Management-Audit"><a class="docs-heading-anchor" href="#Conceptual-and-Normative-Commitments-(Box-4-Disclosure):-Two-Site-Reserve-Management-Audit">Conceptual &amp; Normative Commitments (Box 4 Disclosure): Two-Site Reserve Management Audit</a><a id="Conceptual-and-Normative-Commitments-(Box-4-Disclosure):-Two-Site-Reserve-Management-Audit-1"></a><a class="docs-heading-anchor-permalink" href="#Conceptual-and-Normative-Commitments-(Box-4-Disclosure):-Two-Site-Reserve-Management-Audit" title="Permalink"></a></h2><ul><li><strong>Model:</strong> Two-Site Reserve Management Audit</li><li><strong>Commitments:</strong> 10 (<code>:substantive</code> = 6, <code>:representational</code> = 3, <code>:technical</code> = 1)</li><li><strong>Epistemic vs normative split:</strong> data-resolvable = 1, normative judgement = 9 (90.0%)</li><li><strong>Decision consequentiality:</strong> consequential = 9, non-consequential = 0, unassessed = 1</li><li><strong>Notes:</strong> Consequentiality flags populated directly from DecisionAnalysis.conception_audit.</li></ul><h3 id="Substantive-Commitments-(Normative-—-What-Matters)"><a class="docs-heading-anchor" href="#Substantive-Commitments-(Normative-—-What-Matters)">Substantive Commitments (Normative — What Matters)</a><a id="Substantive-Commitments-(Normative-—-What-Matters)-1"></a><a class="docs-heading-anchor-permalink" href="#Substantive-Commitments-(Normative-—-What-Matters)" title="Permalink"></a></h3><p><em>Normative and conceptual judgements specifying what ecological properties, boundaries, and assessment purposes matter; not resolvable by empirical data alone.</em></p><table><tr><th style="text-align: right">ID</th><th style="text-align: right">Concept</th><th style="text-align: right">Dimension</th><th style="text-align: right">Chosen</th><th style="text-align: right">Alternatives</th><th style="text-align: right">Justification</th><th style="text-align: right">Consequential</th><th style="text-align: right">Data-resolvable</th><th style="text-align: right">Citations</th></tr><tr><td style="text-align: right"><code>biological_dimension</code></td><td style="text-align: right"><code>:biodiversity</code></td><td style="text-align: right"><code>:biological_dimension</code></td><td style="text-align: right">pluralistic multi-facet dashboard (taxonomic, functional, phylogenetic)</td><td style="text-align: right">taxonomic; functional (FRic, FEve, FDiv, FDis, Rao Q, functional Hill); phylogenetic (Faith PD, phylogenetic Hill); pluralistic multi-facet biodiversity dashboard</td><td style="text-align: right">Specifies which biological facet (taxonomic, functional, phylogenetic, or multi-facet) constitutes the focal conservation value.</td><td style="text-align: right">Yes</td><td style="text-align: right">No</td><td style="text-align: right">NewmanPeresNeto2026, Jost2007, Partel2011</td></tr><tr><td style="text-align: right"><code>membership_scope</code></td><td style="text-align: right"><code>:biodiversity</code></td><td style="text-align: right"><code>:membership_scope</code></td><td style="text-align: right">observed assemblage plus locally absent dark diversity species pool</td><td style="text-align: right">observed present assemblage only (dark diversity excluded); native-only observed assemblage excluding non-native and transient species</td><td style="text-align: right">Determines whether locally absent pool-eligible species (dark diversity) count alongside observed local richness when evaluating site intactness.</td><td style="text-align: right">Yes</td><td style="text-align: right">No</td><td style="text-align: right">NewmanPeresNeto2026, Jost2007, Partel2011</td></tr><tr><td style="text-align: right"><code>spatial_scale</code></td><td style="text-align: right"><code>:biodiversity</code></td><td style="text-align: right"><code>:spatial_scale</code></td><td style="text-align: right">site-to-landscape survey extent</td><td style="text-align: right">fine-grain local plot scale; bioregional or catchment extent</td><td style="text-align: right">Defines the spatial grain and landscape extent over which local alpha and regional gamma assemblages are delineated.</td><td style="text-align: right">Yes</td><td style="text-align: right">No</td><td style="text-align: right">NewmanPeresNeto2026, Jost2007, Partel2011</td></tr><tr><td style="text-align: right"><code>unit_boundary</code></td><td style="text-align: right"><code>:biodiversity</code></td><td style="text-align: right"><code>:unit_boundary</code></td><td style="text-align: right">sampled plot or management site</td><td style="text-align: right">ecological habitat patch or watershed boundary; administrative reserve or jurisdictional boundary</td><td style="text-align: right">Fixes the ecological unit boundary separating within-unit alpha diversity from between-unit beta differentiation.</td><td style="text-align: right">Yes</td><td style="text-align: right">No</td><td style="text-align: right">NewmanPeresNeto2026, Jost2007, Partel2011</td></tr><tr><td style="text-align: right"><code>temporal_frame</code></td><td style="text-align: right"><code>:biodiversity</code></td><td style="text-align: right"><code>:temporal_frame</code></td><td style="text-align: right">present observed assemblage</td><td style="text-align: right">pre-industrial or historical intact reference; projected future climate-adjusted reference</td><td style="text-align: right">Sets the temporal reference state against which biodiversity gain, depletion, or intactness is judged.</td><td style="text-align: right">Yes</td><td style="text-align: right">No</td><td style="text-align: right">NewmanPeresNeto2026, Jost2007, Partel2011</td></tr><tr><td style="text-align: right"><code>assessment_purpose</code></td><td style="text-align: right"><code>:biodiversity</code></td><td style="text-align: right"><code>:assessment_purpose</code></td><td style="text-align: right">comparative biodiversity assessment and management prioritisation</td><td style="text-align: right">statutory threat or Red List status compliance; ecosystem functioning and service provisioning valuation</td><td style="text-align: right">Clarifies the overarching scientific or conservation governance purpose guiding metric selection and decision criteria.</td><td style="text-align: right">Yes</td><td style="text-align: right">No</td><td style="text-align: right">NewmanPeresNeto2026, Jost2007, Partel2011</td></tr></table><h3 id="Representational-Commitments-(Operationalisation-and-Formalisation)"><a class="docs-heading-anchor" href="#Representational-Commitments-(Operationalisation-and-Formalisation)">Representational Commitments (Operationalisation &amp; Formalisation)</a><a id="Representational-Commitments-(Operationalisation-and-Formalisation)-1"></a><a class="docs-heading-anchor-permalink" href="#Representational-Commitments-(Operationalisation-and-Formalisation)" title="Permalink"></a></h3><p><em>Mathematical formalisations, weighting schemes, scaling rules, and utility-curvature choices linking substantive concepts to model quantities; require explicit disclosure and sensitivity auditing rather than data collection alone.</em></p><table><tr><th style="text-align: right">ID</th><th style="text-align: right">Concept</th><th style="text-align: right">Dimension</th><th style="text-align: right">Chosen</th><th style="text-align: right">Alternatives</th><th style="text-align: right">Justification</th><th style="text-align: right">Consequential</th><th style="text-align: right">Data-resolvable</th><th style="text-align: right">Citations</th></tr><tr><td style="text-align: right"><code>element_weighting</code></td><td style="text-align: right"><code>:biodiversity</code></td><td style="text-align: right"><code>:element_weighting</code></td><td style="text-align: right">q = 1 (exponential Shannon) audited across q in {0, 1, 2}</td><td style="text-align: right">q = 0 (species richness); q = 1 (exponential Shannon); q = 2 (inverse Simpson); full Hill profile across q \&gt;= 0</td><td style="text-align: right">Sets the relative weighting of rare versus common species along the Hill-number continuum q \&gt;= 0, which can reverse rankings when diversity profiles cross.</td><td style="text-align: right">Yes</td><td style="text-align: right">No</td><td style="text-align: right">NewmanPeresNeto2026, Jost2007, Partel2011</td></tr><tr><td style="text-align: right"><code>scale_representation</code></td><td style="text-align: right"><code>:biodiversity</code></td><td style="text-align: right"><code>:scale_representation</code></td><td style="text-align: right">multiplicative (Jost 2007) contrasted with Lande (1996) additive</td><td style="text-align: right">additive (Lande 1996); multiplicative (Jost 2007); Baselga turnover and nestedness (Baselga 2010, 2017); Jurasinski proportional versus differentiation beta diversity</td><td style="text-align: right">Fixes the mathematical rule decomposing regional diversity into local alpha and spatial beta components (additive, multiplicative, or turnover/nestedness).</td><td style="text-align: right">Yes</td><td style="text-align: right">No</td><td style="text-align: right">NewmanPeresNeto2026, Jost2007, Partel2011</td></tr><tr><td style="text-align: right"><code>utility_curvature</code></td><td style="text-align: right"><code>:biodiversity</code></td><td style="text-align: right"><code>:utility_curvature</code></td><td style="text-align: right">effective species number (linear Hill scale)</td><td style="text-align: right">Shannon entropy (concave logarithmic scale); Gini-Simpson diversity (bounded concave scale); probabilistic safe minimum standard guardrail</td><td style="text-align: right">Specifies the representational scale under uncertainty (linear effective species versus concave entropy or Gini-Simpson), affecting expected-utility rankings and VOI.</td><td style="text-align: right">Yes</td><td style="text-align: right">No</td><td style="text-align: right">NewmanPeresNeto2026, Jost2007, Partel2011</td></tr></table><h3 id="Technical-Commitments-(Data-Resolvable-Implementation)"><a class="docs-heading-anchor" href="#Technical-Commitments-(Data-Resolvable-Implementation)">Technical Commitments (Data-Resolvable Implementation)</a><a id="Technical-Commitments-(Data-Resolvable-Implementation)-1"></a><a class="docs-heading-anchor-permalink" href="#Technical-Commitments-(Data-Resolvable-Implementation)" title="Permalink"></a></h3><p><em>Statistical, computational, and estimation choices conditional on fixed substantive and representational commitments; resolvable in principle through empirical data or value-of-information analysis.</em></p><table><tr><th style="text-align: right">ID</th><th style="text-align: right">Concept</th><th style="text-align: right">Dimension</th><th style="text-align: right">Chosen</th><th style="text-align: right">Alternatives</th><th style="text-align: right">Justification</th><th style="text-align: right">Consequential</th><th style="text-align: right">Data-resolvable</th><th style="text-align: right">Citations</th></tr><tr><td style="text-align: right"><code>sampling_standardisation</code></td><td style="text-align: right"><code>:biodiversity</code></td><td style="text-align: right"><code>:membership_scope</code></td><td style="text-align: right">sample-coverage rarefaction and Chao1/Chao2 shortfall estimation</td><td style="text-align: right">unstandardised raw survey counts; equal-effort size-based rarefaction</td><td style="text-align: right">Accounts for epistemic sampling shortfalls (undetected present species) conditional on fixed substantive and representational commitments; resolvable in principle via additional sampling.</td><td style="text-align: right">Unassessed</td><td style="text-align: right">Yes</td><td style="text-align: right">NewmanPeresNeto2026, Jost2007, Partel2011</td></tr></table><h2 id="References"><a class="docs-heading-anchor" href="#References">References</a><a id="References-1"></a><a class="docs-heading-anchor-permalink" href="#References" title="Permalink"></a></h2><ul><li>Carmona, C. P., &amp; Pärtel, M. (2021). Estimating probabilistic site-specific species pools and dark diversity from co-occurrence data. <em>Methods in Ecology and Evolution</em>, 12, 1466–1472.</li><li>Jost, L. (2007). Partitioning diversity into independent alpha and beta components. <em>Ecology</em>, 88, 2427–2439.</li><li>Jurasinski, G., Retzer, V., &amp; Beierkuhnlein, C. (2009). Inventory, differentiation, and proportional diversity: a consistent terminology for quantifying species diversity. <em>Oecologia</em>, 159, 15–26.</li><li>Lande, R. (1996). Statistics and partitioning of species diversity, and similarity among multiple communities. <em>Oikos</em>, 76, 5–13.</li><li>Newman, E. A., &amp; Peres-Neto, P. R. (2026). Biodiversity as an essentially contested concept. <em>Ecological Monographs</em>, e70098. <code>10.1002/ecm.70098</code>.</li><li>Pärtel, M., Szava-Kovats, R., &amp; Zobel, M. (2011). Dark diversity: shedding light on absent species. <em>Trends in Ecology &amp; Evolution</em>, 26, 124–128.</li><li>Pärtel, M., Szava-Kovats, R., &amp; Zobel, M. (2013). Community completeness: linking local and dark diversity within the species pool concept. <em>Folia Geobotanica</em>, 48, 307–317.</li><li>Patil, G. P., &amp; Taillie, C. (1982). Diversity as a concept and its measurement. <em>Journal of the American Statistical Association</em>, 77, 548–561.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../">« Home</a><a class="docs-footer-nextpage" href="../01_ecology_chao2014_hill_and_baselga_beta/">Hill-number rarefaction, sample coverage, and Baselga beta-diversity partitioning »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 6 December 2026 13:35">Sunday 6 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
