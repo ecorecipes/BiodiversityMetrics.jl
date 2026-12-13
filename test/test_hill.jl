@@ -91,4 +91,16 @@
     cs_ex = coverage_standardized_diversity(cnt, 0.98; qs = [0.0, 1.0, 2.0])
     @test cs_ex.method === :extrapolation
     @test cs_ex.effective_size > 96.0
+
+    # Known-answer rarefaction/extrapolation checks for q outside {0, 1, 2} (ORG-013)
+    qs_nonint = [0.5, 1.5, 3.0]
+    re_q = rarefaction_extrapolation(cnt; sizes = [1, 20, sum(cnt)], qs = qs_nonint, n_boot = 0)
+    for (j, q) in enumerate(qs_nonint)
+        # At m = 1 individual, expected Hill diversity of any order q is identically 1.0
+        @test isapprox(re_q.diversity[1, j], 1.0; atol = 1.0e-10)
+        # At observed sample size n = sum(cnt), matches exact empirical Hill number
+        @test isapprox(re_q.diversity[3, j], hill_number(cnt, q); rtol = 1.0e-6)
+        # Monotone increasing with sample size m
+        @test re_q.diversity[1, j] <= re_q.diversity[2, j] <= re_q.diversity[3, j] + 1.0e-10
+    end
 end
