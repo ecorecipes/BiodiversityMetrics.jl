@@ -197,14 +197,16 @@ plt_b = bar(1:4, turns; bar_width=0.55, color=:steelblue,
             label="Turnover (beta_SIM)", xticks=(1:4, String.(hab_order)),
             ylabel="Multi-site Sørensen beta",
             title="Within-habitat Baselga (2010) partitioning", ylims=(0.0, 0.75))
-bar!(plt_b, 1:4, nests; bottom=turns, bar_width=0.55, color=:darkorange,
+bar!(plt_b, 1:4, turns .+ nests; fillrange=turns, bar_width=0.55, color=:darkorange,
      label="Nestedness (beta_SNE)")
 png_figure(plt_b)
 ```
 
-Across the entire dune landscape, $84.0\%$ of multi-site Sørensen dissimilarity is pure
-species turnover ($\beta_{\text{SIM}} = 0.717$ vs. $\beta_{\text{SNE}} = 0.137$), because
+Across the entire dune landscape, `{julia} fmt(100.0 * bm_all[1].turnover / bm_all[1].total; digits=1)`% of multi-site Sørensen dissimilarity is pure
+species turnover ($\beta_{\text{SIM}} =$ `{julia} fmt(bm_all[1].turnover; digits=3)` vs. $\beta_{\text{SNE}} =$ `{julia} fmt(bm_all[1].nestedness; digits=3)`), because
 open-sand specialists (*Arctosa perita*, *Alopecosa fabrilis*) and woodland specialists
-(*Pardosa lugubris*) almost never co-occur. Inside the homogeneous `moss` and `wood`
-patches, however, nestedness accounts for a far larger share of within-habitat variation
-as rarer species drop out from poorer pitfall stations.
+(*Pardosa lugubris*) almost never co-occur. Inside individual habitats, nestedness accounts
+for a much larger share of total dissimilarity as rarer species drop out from poorer pitfall
+stations—dominating `wet` (`{julia} fmt(100.0 * hab_bm[1].nestedness / hab_bm[1].total; digits=1)`%) and `wood` (`{julia} fmt(100.0 * hab_bm[2].nestedness / hab_bm[2].total; digits=1)`%) and forming a slight majority
+in `sand` (`{julia} fmt(100.0 * hab_bm[4].nestedness / hab_bm[4].total; digits=1)`%), whereas `moss` retains a modest turnover majority (`{julia} fmt(100.0 * hab_bm[3].turnover / hab_bm[3].total; digits=1)`% turnover vs.
+`{julia} fmt(100.0 * hab_bm[3].nestedness / hab_bm[3].total; digits=1)`% nestedness).
